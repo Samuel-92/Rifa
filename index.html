@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
+<html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rifa 00-99</title>
@@ -9,16 +8,14 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23006241'/%3E%3Ctext x='32' y='43' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='32' text-anchor='middle' fill='%23ffc93c'%3E00%3C/text%3E%3C/svg%3E">
 <!-- CONFIGURACIÓN DE FIREBASE: pega aquí los valores de tu proyecto (o déjalo vacío y pégalos en la pantalla de la app). -->
-<script id="firebase-config" type="application/json">
-{
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "storageBucket": "",
-  "messagingSenderId": "",
-  "appId": ""
-}
-</script>
+<script id="firebase-config" type="application/json">{
+  "apiKey": "AIzaSyB9YQo8pwSjwfzO-_gs4KF2ZYGsAQRrGzI",
+  "authDomain": "rifa-74620.firebaseapp.com",
+  "projectId": "rifa-74620",
+  "storageBucket": "rifa-74620.firebasestorage.app",
+  "messagingSenderId": "171352608775",
+  "appId": "1:171352608775:web:e73c06245f2da8f1775aa2"
+}</script>
 <script>(function(){var t=null;try{t=localStorage.getItem('rifa-tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <!-- Letras incluidas en el archivo (licencia SIL OFL): Unbounded, Figtree y Fredoka. -->
 <style>
@@ -162,7 +159,7 @@ main.stack>.row>.btn.g{background:var(--sheet)}
 <body>
 <div id="app"><div class="load">Cargando…</div></div>
 <dialog id="hoja" aria-labelledby="ht"></dialog>
-<div id="toast" role="status" popover="manual" hidden></div>
+<div id="toast" role="status" popover="manual" hidden=""></div>
 <!-- Reglas de seguridad: se pegan en Firebase, Firestore Database, Reglas. Sin ellas la app no abre. -->
 <script id="reglas" type="text/plain">
 rules_version = '2';
@@ -1136,6 +1133,4 @@ function entro(u) {
   auth.onAuthStateChanged(entro);
 })();
 ACC.otracfg = () => { ls.set('rifa-fbcfg', null); cfgFb = null; pantallaConfig() };
-</script>
-</body>
-</html>
+</script></body></html>
