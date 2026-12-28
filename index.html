@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rifa 00-99</title>
+<meta name="description" content="Vende y controla una rifa del 00 al 99 con otras personas, en tiempo real.">
+<meta name="theme-color" content="#0d5c3b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d5c3b'/%3E%3Ctext x='32' y='43' font-family='Arial Narrow,sans-serif' font-weight='700' font-size='32' text-anchor='middle' fill='%23ffc93c'%3E00%3C/text%3E%3C/svg%3E">
+<!-- CONFIGURACIÓN DE FIREBASE: pega aquí los valores de tu proyecto (o déjalo vacío y pégalos en la pantalla de la app). -->
+<script id="firebase-config" type="application/json">
+{
+  "apiKey": "",
+  "authDomain": "",
+  "projectId": "",
+  "storageBucket": "",
+  "messagingSenderId": "",
+  "appId": ""
+}
+</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('rifa-tema')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f0f5f1;--ink:#12211a;--mut:#56675d;--line:#d5dfd8;--pri:#0d5c3b;--pri2:#0a4a30;--onpri:#fff;--acc:#ffc93c;--onacc:#2b2000;--T:#1f55c4;--Tb:#dce7ff;--E:#14733c;--Eb:#d3f2de;--D:#a34a00;--Db:#ffe6c4;--M:#7a2ea0;--Mb:#f1dffb;--P:#4a5b67;--Pb:#e3eaee;--red:#b3261e;--wa:#128c4b;--sheet:#fff;--sh:0 -8px 40px rgba(6,30,19,.28)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1511;--soft:#15221c;--ink:#e8f1eb;--mut:#9db0a5;--line:#2a3b32;--pri:#0f5437;--pri2:#0b3f2a;--T:#9dbdff;--Tb:#1d3057;--E:#7fdca0;--Eb:#143d26;--D:#ffbd73;--Db:#4a2d0c;--M:#dcabff;--Mb:#3a2150;--P:#b5c6d1;--Pb:#27343c;--red:#ff9a92;--wa:#17a05a;--sheet:#121e18;--sh:0 -8px 40px rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--T)}h1,h2,h3,p{margin:0}h1,h2,h3,.disp{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.08}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--red);font-size:14px;font-weight:600}.err:empty{display:none}
+.w{max-width:920px;margin-inline:auto;padding-inline:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:600;text-decoration:none;text-align:center}
+.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.wa{background:var(--wa)}.btn.r{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px currentColor}.btn.s{min-height:44px;padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1 1 130px}
+.stack{display:grid;gap:10px}
+label.f{display:block;font-size:14px;font-weight:600}label.f>span{display:block;margin-bottom:4px}
+input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;font-weight:400}
+textarea{resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--pri)}
+.note{background:var(--Db);color:var(--D);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:500}.note.b{background:var(--Tb);color:var(--T)}
+/* barra superior */
+.bar{position:sticky;top:0;z-index:10;background:var(--pri);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar .w{display:flex;align-items:center;gap:2px;min-height:56px}
+.bar h1{flex:1;font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px}
+.ib{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:inherit;position:relative;flex:none}
+.ib:hover{background:rgba(255,255,255,.14)}
+.conn i{position:absolute;right:6px;bottom:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--pri);background:#c9d2cd}
+.conn[data-s=ok] i{background:#4be38a}.conn[data-s=off] i{background:#ffb347}.conn[data-s=error] i{background:#ff7b70}
+.conn[data-s=conectando] i{animation:pul 1s infinite alternate}@keyframes pul{to{opacity:.25}}
+/* resumen */
+.res{background:var(--pri);color:#fff;padding:6px 0 26px;position:relative}
+.res::after{content:"";position:absolute;inset:auto 0 -1px;height:9px;background:radial-gradient(circle at 9px 11px,var(--bg) 7px,transparent 7.6px) 0 0/18px 9px repeat-x}
+.res .sub{font-size:14.5px;opacity:.92}
+.big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.big b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:60px;line-height:.85;font-weight:700}
+.big b small{font-size:24px;opacity:.85;font-weight:600}.big .d{text-align:right;font-size:14.5px}.big .d strong{display:block;font-size:25px;line-height:1.1;font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;margin:12px 0}.prog i{display:block;height:100%;background:var(--acc)}
+.secb .prog{background:var(--line)}.secb .prog i{background:var(--E)}
+.pays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pay{border:0;border-radius:10px;padding:9px 8px;text-align:left;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.25;overflow:hidden}
+.pay b{display:block;font-size:20px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.15}
+.pay span{font-weight:600;overflow-wrap:anywhere}.pay.T span{color:var(--T)}.pay.E span{color:var(--E)}.pay.D span{color:var(--D)}.pay[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+.pay small{color:var(--mut);font-size:13px;display:block}
+/* secciones */
+.tools{display:flex;justify-content:flex-end;gap:4px;padding-top:6px}.lnk{border:0;background:none;color:var(--mut);min-height:44px;padding:6px 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.sec{border-top:1.5px solid var(--line)}.sec:first-of-type{border-top:0}
+.sech{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:9px 2px;border:0;background:none;text-align:left}
+.sech>span{flex:1}.sech .t{display:block;font:700 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.sech small{color:var(--mut);font:400 14.5px/1.3 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
+.sech svg{transition:transform .18s}.sech[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.secb{padding:2px 0 20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:40px;border:1.5px solid var(--line);background:none;border-radius:99px;padding:4px 13px;font-size:14.5px}.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}@media(min-width:700px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.c{position:relative;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;min-height:56px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.c b{font:700 23px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.c small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:3px}
+.c em{position:absolute;top:2px;right:4px;font:700 11px/1.2 Barlow,sans-serif}
+.c.T{background:var(--Tb);border-color:var(--T);color:var(--T)}.c.E{background:var(--Eb);border-color:var(--E);color:var(--E)}.c.D{background:var(--Db);border-color:var(--D);color:var(--D);border-style:dashed}.c.M{background:var(--Mb);border-color:var(--M);color:var(--M)}.c.A{background:var(--Db);border-color:var(--D);color:var(--D)}.c.P{background:var(--Pb);border-color:var(--P);color:var(--P)}
+.c.sel{background:var(--pri);color:#fff;border-color:var(--acc)}.c.win{background:var(--acc);color:var(--onacc);border-color:var(--onacc)}.c.ocu{border:2px dotted var(--mut);animation:pul 1s infinite alternate}
+.grid.cp{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}.cp .c{min-height:40px;border-radius:5px;padding:0}.cp .c b{font-size:19px}.cp .c small,.cp .c em{display:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13.5px;color:var(--mut)}.leg b{display:inline-block;min-width:18px;text-align:center;border-radius:4px;font-size:12px;margin-right:4px}
+.b-T{background:var(--Tb);color:var(--T)}.b-E{background:var(--Eb);color:var(--E)}.b-M{background:var(--Mb);color:var(--M)}.b-D,.b-A{background:var(--Db);color:var(--D)}.b-P{background:var(--Pb);color:var(--P)}
+.tag{border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.selb{position:fixed;inset:auto 0 0;z-index:12;background:var(--sheet);box-shadow:var(--sh);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}.selb p{flex:1;font-size:15px}
+.it{border-top:1px solid var(--line)}.it:first-child{border-top:0}.it>summary,.lin{display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 0;cursor:pointer;list-style:none}.it>summary::-webkit-details-marker{display:none}
+.lin{cursor:default;border-top:1px solid var(--line)}.lin:first-child{border-top:0}
+.nn{font:700 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;background:var(--soft);border-radius:6px;padding:7px 8px;min-width:40px;text-align:center;max-width:42%}
+.it .m,.lin .m{flex:1;overflow-wrap:anywhere;line-height:1.25}.m span{display:block;color:var(--mut);font-size:14px}.it>div{padding:0 0 14px;display:grid;gap:10px}
+.it>summary .i{transition:transform .18s;width:18px;height:18px}.it[open]>summary .i{transform:rotate(180deg)}
+/* afiche */
+.pv{position:relative;background:var(--soft);border-radius:10px;overflow:hidden;min-height:160px;touch-action:pan-y}.pv img{display:block;width:100%}
+.zona{position:absolute;border:3px solid var(--acc);box-shadow:0 0 0 2000px rgba(0,0,0,.25);cursor:move;touch-action:none}.zona i{position:absolute;right:-14px;bottom:-14px;width:36px;height:36px;border-radius:50%;background:var(--acc);border:3px solid #fff;cursor:nwse-resize;touch-action:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:48px;text-align:center;border:1.5px solid var(--line);border-radius:10px;font-size:14.5px;font-weight:600;padding:4px;line-height:1.15}
+.seg input:checked+span{border-color:var(--pri);background:var(--pri);color:#fff}.seg.p .T:checked+span{background:var(--Tb);color:var(--T);border-color:var(--T)}.seg.p .E:checked+span{background:var(--Eb);color:var(--E);border-color:var(--E)}.seg.p5{grid-template-columns:repeat(6,minmax(0,1fr))}.p5 label{grid-column:span 2}.p5 label:nth-child(4),.p5 label:nth-child(5):last-child{grid-column:span 3}.p5 label:nth-child(4):nth-last-child(3){grid-column:span 2}.seg.p .M:checked+span{background:var(--Mb);color:var(--M);border-color:var(--M)}.seg.p .P:checked+span{background:var(--Pb);color:var(--P);border-color:var(--P)}.seg.p .D:checked+span,.seg.p .A:checked+span{background:var(--Db);color:var(--D);border-color:var(--D)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.icos{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.ico{border:1.5px solid var(--line);background:#fffaf0;color:#222;border-radius:10px;padding:6px 2px;font-size:13px;display:grid;justify-items:center;gap:2px}.ico[aria-pressed=true]{border:3px solid var(--pri);padding:4.5px 0.5px;background:#fff3cf}.ico canvas{width:44px;height:44px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vp{background:var(--soft)}.vp b{position:absolute;top:4px;left:6px;font-size:16px;opacity:.75}.vp img{position:absolute;right:4px;bottom:3px;height:74%;max-width:78%;object-fit:contain}@media(max-width:350px){.seg.p span{font-size:13px}}button.c:disabled{cursor:default;color:var(--ink)}
+h3.k{font-size:18px;margin-top:16px;margin-bottom:6px}
+.fb{position:relative;overflow:hidden}.fb input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer;width:100%;height:100%}
+.mini{max-width:100%;max-height:220px;border-radius:10px;display:block}
+.met{font:700 46px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+/* hojas */
+dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:100%;max-width:480px;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;box-shadow:var(--sh);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(4,18,11,.6)}@media(min-width:600px){dialog{margin:auto;border-radius:18px}}
+.sh{padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}.shh{display:flex;align-items:flex-start;gap:8px}.shh h2{flex:1;font-size:25px;padding-top:8px;overflow-wrap:anywhere}
+.pre{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;font-size:15px;overflow-wrap:anywhere}
+/* entrada */
+.ent{min-height:100dvh;background:var(--pri);color:#fff;display:grid;align-content:center;padding:20px 14px}
+.bol{position:relative;width:100%;max-width:430px;margin-inline:auto;background:var(--sheet);color:var(--ink);border-radius:16px;padding:20px 18px}
+.bol.x{max-width:640px}
+.tal{width:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:430px;margin:0 auto 14px}.tal span{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;background:rgba(255,255,255,.13);font:700 17px/1 "Barlow Condensed","Arial Narrow",sans-serif}.tal .v{background:var(--acc);color:var(--onacc)}
+.ent h1{max-width:430px;margin:0 auto 12px;font-size:38px;width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line);margin-bottom:14px}.tabs button{border:0;background:none;min-height:46px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--E)}
+.pw{position:relative}.pw input{padding-right:84px!important}.pw button{position:absolute;right:4px;bottom:1px;min-height:44px;border:0;background:none;font-size:14px;color:var(--mut);font-weight:600}
+.rf{display:block;width:100%;text-align:left;border:0;border-top:1.5px solid var(--line);background:none;padding:14px 2px}.rf b{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;display:block}.rf span{color:var(--mut);font-size:14.5px}
+ol.pas{margin:0;padding-left:22px;display:grid;gap:10px}ol.pas li::marker{font-weight:700}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+#toast{position:fixed;inset:auto;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:15px;font-weight:500;width:max-content;max-width:min(92vw,440px);text-align:center;border:0;margin:0}
+.load{min-height:100dvh;display:grid;place-items:center;background:var(--pri);color:#fff;font-weight:600}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="load">Cargando…</div></div>
+<dialog id="hoja" aria-labelledby="ht"></dialog>
+<div id="toast" role="status" popover="manual" hidden></div>
+<!-- Reglas de seguridad: se pegan en Firebase, Firestore Database, Reglas. Sin ellas la app no abre. -->
+<script id="reglas" type="text/plain">
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Quién es quién ----------
+    function sesion() {
+      return request.auth != null;
+    }
+    // Para entrar a la rifa de otra persona el correo debe estar verificado.
+    function correoVerificado() {
+      return sesion() && request.auth.token.email_verified == true;
+    }
+    function esDueno(r) {
+      return sesion() && r.dueno == request.auth.uid;
+    }
+    function esEditor(r) {
+      return correoVerificado() && request.auth.token.email in r.editores;
+    }
+    function esLector(r) {
+      return correoVerificado() && request.auth.token.email in r.lectores;
+    }
+    function rifa(id) {
+      return get(/databases/$(database)/documents/rifas/$(id)).data;
+    }
+    function puedeEditar(id) {
+      return esDueno(rifa(id)) || esEditor(rifa(id));
+    }
+    function puedeVer(id) {
+      return esDueno(rifa(id)) || esEditor(rifa(id)) || esLector(rifa(id));
+    }
+
+    // ---------- Datos válidos ----------
+    function rifaValida(d) {
+      return d.dueno == request.auth.uid
+        && d.cfg is map
+        && d.editores is list && d.editores.size() <= 20
+        && d.lectores is list && d.lectores.size() <= 20;
+    }
+    function ventaValida(d) {
+      return d.keys().hasOnly(['nombre', 'tel', 'nota', 'pago', 'valor', 'fecha', 'recordado', 'lote', 'v', 'por', 'porNombre', 'tra', 'efe', 'comp'])
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 80
+        && d.tel is string && d.tel.size() <= 20
+        && d.nota is string && d.nota.size() <= 300
+        && d.pago in ['transferencia', 'efectivo', 'mixto', 'abono', 'debe', 'pagado']
+        && d.valor is number && d.valor >= 0
+        && d.tra is number && d.tra >= 0 && d.efe is number && d.efe >= 0
+        && d.tra + d.efe <= d.valor
+        && (d.comp == null || d.comp is string)
+        && d.v is int
+        && d.por == request.auth.uid;
+    }
+
+    // Página para compradores: solo estos campos, nunca nombres ni teléfonos.
+    function publicaValida(d) {
+      return d.keys().hasOnly(['rifa', 'cfg', 'marca', 'vendidos', 'ganador', 'fk', 'foto'])
+        && d.rifa is string && d.cfg is map
+        && d.cfg.keys().hasOnly(['nombre', 'premio', 'fecha', 'precio', 'loteria', 'organiza', 'contacto'])
+        && d.vendidos is list && d.vendidos.size() <= 100
+        && d.foto is string && d.foto.size() <= 400000;
+    }
+
+    // ---------- Enlace para compradores ----------
+    // Se abre sin iniciar sesión, pero solo con la dirección exacta: nadie puede listarlos.
+    match /publicas/{p} {
+      allow get: if true;
+      allow create: if esDueno(rifa(request.resource.data.rifa)) && publicaValida(request.resource.data);
+      allow update: if request.resource.data.rifa == resource.data.rifa && publicaValida(request.resource.data)
+        && (esDueno(rifa(resource.data.rifa))
+          || (puedeEditar(resource.data.rifa) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vendidos'])));
+      allow delete: if esDueno(rifa(resource.data.rifa));
+    }
+
+    // ---------- Rifas ----------
+    match /rifas/{id} {
+      allow read: if esDueno(resource.data) || esEditor(resource.data) || esLector(resource.data);
+      allow create: if sesion() && rifaValida(request.resource.data);
+      // Ajustes, llave de pago, imágenes y permisos: solo la persona dueña.
+      allow update: if esDueno(resource.data) && rifaValida(request.resource.data);
+      // Una persona invitada solo puede quitarse a sí misma.
+      allow update: if (esEditor(resource.data) || esLector(resource.data))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['editores', 'lectores'])
+        && request.resource.data.editores == resource.data.editores.removeAll([request.auth.token.email])
+        && request.resource.data.lectores == resource.data.lectores.removeAll([request.auth.token.email]);
+      allow delete: if esDueno(resource.data);
+
+      // Cada número es un documento. "v" es la versión: impide que dos personas se pisen.
+      match /ventas/{n} {
+        allow read: if puedeVer(id);
+        allow create: if puedeEditar(id) && n.matches('^[0-9][0-9]$')
+          && ventaValida(request.resource.data) && request.resource.data.v == 1;
+        allow update: if puedeEditar(id)
+          && ventaValida(request.resource.data) && request.resource.data.v == resource.data.v + 1;
+        allow delete: if puedeEditar(id);
+      }
+
+      // Fotos de comprobantes: solo quienes pueden ver la rifa.
+      match /comprobantes/{c} {
+        allow read: if puedeVer(id);
+        allow create, update: if puedeEditar(id) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.data is string && request.resource.data.data.size() <= 400000;
+        allow delete: if puedeEditar(id);
+      }
+
+      match /imgs/{k} {
+        allow read: if puedeVer(id);
+        allow create, update: if esDueno(rifa(id)) && k in ['foto', 'qr', 'afiche']
+          && request.resource.data.data is string && request.resource.data.data.size() <= 900000;
+        allow delete: if esDueno(rifa(id));
+      }
+
+      match /presencia/{p} {
+        allow read: if puedeVer(id);
+        allow create: if puedeVer(id) && request.resource.data.uid == request.auth.uid;
+        allow update: if puedeVer(id) && request.resource.data.uid == request.auth.uid
+          && resource.data.uid == request.auth.uid;
+        allow delete: if sesion() && (resource.data.uid == request.auth.uid || esDueno(rifa(id)));
+      }
+
+      match /historial/{h} {
+        allow read: if puedeVer(id);
+        allow create: if puedeEditar(id) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.txt is string && request.resource.data.txt.size() <= 400;
+        allow delete: if esDueno(rifa(id));
+      }
+    }
+  }
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   RIFA 00-99 · aplicación de una sola página con Firebase
+   Partes: 1 utilidades · 2 Firebase · 3 mensajes · 4 iconos y afiche
+           5 pantallas de entrada · 6 rifa · 7 hojas · 8 acciones
+   ===================================================================== */
+
+/* Copia limpia del archivo, para "Descargar app lista para publicar". */
+const FUENTE = document.documentElement.cloneNode(true);
+
+/* ---------- 1 · Utilidades ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const TODOS = Array.from({ length: 100 }, (_, i) => pad(i));
+const fmt = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) { } } };
+const lsj = (k, d) => { try { return JSON.parse(ls.get(k)) || d } catch (e) { return d } };
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const PAGOS = { transferencia: ['T', 'Transferencia'], efectivo: ['E', 'Efectivo'], mixto: ['M', 'Mixto'], abono: ['A', 'Abono'], debe: ['D', 'Debe'], pagado: ['P', 'Pagado, sin medio'] };
+const letra = v => (PAGOS[v.pago] || PAGOS.debe)[0];
+const debe = v => v.pago === 'debe' || v.pago === 'abono';
+const valor = v => Number(v.valor) || 0;
+const pesos = x => Math.max(0, Math.round(Number(x) || 0));
+/* Lo recibido por un número: [transferencia, efectivo]. Las ventas viejas no traen montos y se deducen. */
+const recibido = v => v.tra == null && v.efe == null ? [v.pago === 'transferencia' ? valor(v) : 0, v.pago === 'efectivo' ? valor(v) : 0] : [Number(v.tra) || 0, Number(v.efe) || 0];
+const sumar = vs => vs.reduce((a, v) => { const [t, e] = recibido(v), x = valor(v); a.tra += t; a.efe += e; a.tot += x; if (v.pago !== 'pagado') a.saldo += Math.max(0, x - t - e); return a }, { tra: 0, efe: 0, tot: 0, saldo: 0 });
+/* Estado de una compra según lo que entró. */
+const estado = (t, e, tot) => !tot ? 'efectivo' : t + e <= 0 ? 'debe' : t + e < tot ? 'abono' : t && e ? 'mixto' : t ? 'transferencia' : 'efectivo';
+/* Reparte lo recibido entre los números de una compra, para que la suma siempre cuadre. */
+function repartir(vals, t, e) {
+  const ns = Object.keys(vals).sort(), tot = ns.reduce((a, n) => a + vals[n], 0); t = Math.min(pesos(t), tot); e = Math.min(pesos(e), tot - t); const pago = estado(t, e, tot), o = {};
+  ns.forEach(n => { const a = Math.min(t, vals[n]), b = Math.min(e, vals[n] - a); t -= a; e -= b; o[n] = { tra: a, efe: b, pago } }); return o;
+}
+function cuadrar(m) {
+  const g = {}; Object.keys(m).forEach(n => { if (m[n].pago !== 'pagado') { const k = m[n].lote || n; (g[k] = g[k] || []).push(n) } });
+  Object.values(g).forEach(ns => { const s = sumar(ns.map(n => m[n])), r = repartir(Object.fromEntries(ns.map(n => [n, valor(m[n])])), s.tra, s.efe); ns.forEach(n => Object.assign(m[n], r[n])) }); return m;
+}
+const ic = (n, t) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (t ? '<title>' + t + '</title>' : '') + ({
+  nube: '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.6 4.7 4.7 0 0 1 17.5 18z"/>',
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>',
+  luna: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  yo: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>',
+  atras: '<path d="M15 5l-7 7 7 7"/>', abajo: '<path d="M6 9l6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
+}[n]) + '</svg>';
+function fechaTxt(f) { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }
+const fechaCorta = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) };
+/* Días de calendario que faltan: el día del sorteo es 0 a cualquier hora. */
+function diasPara(f) { if (!f) return null; const h = new Date(); return Math.round((new Date(f + 'T00:00:00') - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5) }
+function normTel(t) { const raw = String(t || '').trim(), d = raw.replace(/\D/g, ''); return raw[0] === '+' ? d : d.length === 10 ? '57' + d : d }
+function telOk(t) { const raw = String(t || '').trim(), d = raw.replace(/\D/g, ''); if (raw[0] === '+') return d.length >= 8 && d.length <= 15; return (d.length === 10 && d[0] === '3') || (d.length === 12 && d.startsWith('573')) }
+const wa = (tel, txt) => 'https://api.whatsapp.com/send?phone=' + normTel(tel) + '&text=' + encodeURIComponent(txt);
+const espera = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no({ code: 'timeout' }), ms); p.then(v => { clearTimeout(t); ok(v) }, e => { clearTimeout(t); no(e) }) });
+function toast(t) {
+  const e = $('#toast'); e.textContent = t; e.hidden = false;
+  try { if (e.matches(':popover-open')) e.hidePopover(); e.showPopover() } catch (x) { }
+  clearTimeout(toast.t); toast.t = setTimeout(() => { try { e.hidePopover() } catch (x) { } e.hidden = true }, 3800);
+}
+async function copiar(t, ok) {
+  try { await navigator.clipboard.writeText(t) } catch (e) {
+    const a = document.createElement('textarea'); a.value = t; (hoja.open ? hoja : document.body).appendChild(a); a.select(); let r = false; try { r = document.execCommand('copy') } catch (x) { } a.remove(); if (!r) return toast('No se pudo copiar')
+  } toast(ok || 'Copiado')
+}
+function bajar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) }
+function aBlob(u) { const p = u.split(','), b = atob(p[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)a[i] = b.charCodeAt(i); return new Blob([a], { type: /:(.*?);/.exec(p[0])[1] }) }
+const cargaImg = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u });
+/* Reduce una foto hasta que quepa en un documento de Firestore (1 MiB). */
+async function comprimir(file, lado, max) {
+  max = max || 700000;
+  const u = URL.createObjectURL(file);
+  try {
+    const im = await cargaImg(u); let l = lado, q = .88, out;
+    do {
+      const r = Math.min(1, l / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', q); if (q > .55) q -= .1; else l *= .8;
+    } while (out.length > max && l > 200);
+    return out;
+  } finally { URL.revokeObjectURL(u) }
+}
+const slug = s => String(s || 'rifa').normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'rifa';
+
+/* ---------- Tema día / noche ---------- */
+function tema(t) { if (t) { ls.set('rifa-tema', t); document.documentElement.dataset.theme = t } document.querySelectorAll('[data-a=tema]').forEach(b => { const n = document.documentElement.dataset.theme === 'dark'; b.innerHTML = ic(n ? 'sol' : 'luna'); b.setAttribute('aria-label', n ? 'Cambiar a modo día' : 'Cambiar a modo noche') }) }
+
+/* ---------- 2 · Firebase ---------- */
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const EN_WEB = /^https?:$/.test(location.protocol);
+let fb = null, auth = null, db = null, usuario = null, FV = null;
+const S = { rifas: {}, listo: false, id: null, ventas: {}, ventasListas: false, imgs: {}, pres: [], hist: [], sinPermiso: false };
+const conn = { s: 'conectando', msg: 'Conectando…', ult: 0 };
+const ui = { filtro: 'todos', q: '', multi: false, sel: [], abierto: lsj('rifa-abierto', { numeros: 1, afiche: 1 }), cp: ls.get('rifa-cp') === '1', det: {}, recEnv: {} };
+const offs = { app: [], rifa: [] };
+const cerrar = k => { offs[k].forEach(f => { try { f() } catch (e) { } }); offs[k] = [] };
+
+function leerConfig(t) {
+  const c = {};['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => { const m = new RegExp('["\']?' + k + '["\']?\\s*:\\s*["\'`]([^"\'`]*)["\'`]').exec(t || ''); if (m) c[k] = m[1].trim() });
+  return c.apiKey && c.projectId ? c : null;
+}
+const cfgFija = leerConfig($('#firebase-config').textContent);
+let cfgFb = cfgFija || leerConfig(ls.get('rifa-fbcfg'));
+
+const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no({ code: 'auth/network-request-failed' }) }; document.head.appendChild(s) });
+async function iniciarFirebase(soloVer) {
+  if (!window.firebase) await script(SDK + 'firebase-app-compat.js');
+  if (!firebase.auth) await script(SDK + 'firebase-auth-compat.js');
+  if (!firebase.firestore) await script(SDK + 'firebase-firestore-compat.js');
+  fb = firebase.apps.length ? firebase.app() : firebase.initializeApp(Object.assign({ authDomain: cfgFb.projectId + '.firebaseapp.com' }, cfgFb));
+  auth = firebase.auth(); auth.languageCode = 'es'; db = firebase.firestore(); FV = firebase.firestore.FieldValue;
+  if (!soloVer) try { await db.enablePersistence({ synchronizeTabs: true }) } catch (e) { /* sin copia local: la app sigue */ }
+}
+const ERR = {
+  'auth/invalid-email': 'El correo no es válido.', 'auth/missing-email': 'Escribe tu correo.', 'auth/missing-password': 'Escribe tu contraseña.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.', 'auth/wrong-password': 'Correo o contraseña incorrectos.', 'auth/invalid-credential': 'Correo o contraseña incorrectos.', 'auth/invalid-login-credentials': 'Correo o contraseña incorrectos.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada.', 'auth/email-already-in-use': 'Ese correo ya tiene cuenta. Usa Entrar.', 'auth/weak-password': 'La contraseña es muy débil: usa 8 caracteres o más.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.', 'auth/network-request-failed': 'No hay conexión con Firebase. Revisa tu internet.',
+  'auth/operation-not-allowed': 'Falta activar Correo/contraseña en Firebase, Authentication, Método de acceso.', 'auth/unauthorized-domain': 'Falta autorizar esta dirección en Firebase, Authentication, Configuración, Dominios autorizados.',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'La apiKey de Firebase no es válida.', 'auth/invalid-api-key': 'La apiKey de Firebase no es válida.', 'auth/configuration-not-found': 'Falta activar Authentication en tu proyecto de Firebase.',
+  'permission-denied': 'Firebase no dio permiso. Puede que te hayan quitado el acceso o que falte publicar las reglas.', 'unavailable': 'Sin conexión con la nube. No se guardó.', 'timeout': 'Firebase tardó demasiado. Revisa en el tablero si el cambio quedó antes de repetirlo.',
+  'resource-exhausted': 'El proyecto llegó al límite diario gratis de Firebase. Vuelve a funcionar mañana.', 'not-found': 'Ese dato ya no existe.', 'aborted': 'Otra persona estaba guardando lo mismo. Intenta de nuevo.', 'failed-precondition': 'Falta crear la base de datos de Firestore en tu proyecto.'
+};
+const errTxt = e => { const c = (e && e.code) || ''; return ERR[c] || (e && e.txt) || 'No se pudo completar' + (c ? ' (' + c + ')' : '') + '.' };
+
+function pintarConn() {
+  document.querySelectorAll('.conn').forEach(b => { b.dataset.s = conn.s; const t = { ok: 'Conectado', off: 'Sin conexión', error: 'Error de conexión', conectando: 'Conectando' }[conn.s]; b.setAttribute('aria-label', t + '. Ver detalle'); b.title = t });
+  if (hojaRef.tipo === 'conn') hojaRef.pintar();
+}
+function setConn(s, msg) { if (s === 'ok') conn.ult = Date.now(); if (conn.s === s && conn.msg === msg) return; conn.s = s; conn.msg = msg; pintarConn() }
+function meta(s) { if (!navigator.onLine) setConn('off', 'Tu teléfono no tiene internet.'); else if (s.metadata.fromCache) { if (conn.s === 'ok') setConn('conectando', 'Volviendo a conectar…') } else setConn('ok', 'Todo está sincronizado con la nube.') }
+addEventListener('offline', () => setConn('off', 'Tu teléfono no tiene internet.'));
+addEventListener('online', () => setConn('conectando', 'Volviendo a conectar…'));
+const enLinea = () => { if (conn.s === 'off' || !navigator.onLine) { toast('Sin conexión: no se guarda nada, para no vender dos veces el mismo número.'); return false } return true };
+
+const rRef = () => db.collection('rifas').doc(S.id);
+const vRef = n => rRef().collection('ventas').doc(n);
+const R = () => S.rifas[S.id];
+const correo = () => String(usuario.email || '').toLowerCase();
+const miNombre = () => usuario.displayName || correo().split('@')[0];
+const rol = r => !r ? null : r.dueno === usuario.uid ? 'dueno' : (r.editores || []).includes(correo()) ? 'editor' : 'lector';
+const dueno = () => rol(R()) === 'dueno', editor = () => rol(R()) !== 'lector' && !!R();
+const CFG0 = { nombre: 'Mi rifa', premio: '', fecha: '', precio: 5000, llave: '', loteria: '', organiza: '', contacto: '', emojis: true };
+const TAB0 = { modo: 'auto', zona: null, icono: 'estrella', emoji: '', color: 'crema' };
+const C = () => Object.assign({}, CFG0, (R() || {}).cfg);
+const TB = () => Object.assign({}, TAB0, (R() || {}).tablero);
+const img = k => { const d = S.imgs[k]; return d && IMG_OK.test(d) ? d : null };
+
+/* Mis rifas + las que me compartieron. Cada consulta solo pide lo que las reglas permiten ver. */
+function escucharRifas() {
+  cerrar('app'); const parte = {};
+  const junta = () => { S.rifas = Object.assign({}, ...Object.values(parte)); if (parte.mias) S.listo = true; ruta() };
+  const oir = (k, q) => offs.app.push(q.onSnapshot({ includeMetadataChanges: true }, s => {
+    meta(s); const o = {}; s.docs.forEach(d => { o[d.id] = d.data() });
+    if (k === 'mias' && !s.docs.length && s.metadata.fromCache && navigator.onLine && !S.listo) return; /* esperar respuesta real */
+    parte[k] = o; junta();
+  }, e => { if (k === 'mias') { S.listo = true; S.sinPermiso = e.code === 'permission-denied' } setConn('error', errTxt(e)); junta() }));
+  /* Si la nube no contesta, no dejar a la persona mirando "Abriendo…". */
+  const t = setTimeout(() => { if (!S.listo) { parte.mias = parte.mias || {}; setConn(navigator.onLine ? 'error' : 'off', 'La base de datos no responde. Revisa tu internet y que Firestore esté creado en el proyecto.'); junta() } }, 12000); offs.app.push(() => clearTimeout(t));
+  const col = db.collection('rifas');
+  oir('mias', col.where('dueno', '==', usuario.uid));
+  if (usuario.emailVerified) { oir('ed', col.where('editores', 'array-contains', correo())); oir('le', col.where('lectores', 'array-contains', correo())) }
+}
+function abrirRifa(id) {
+  if (S.id === id) return; cerrarRifa(); S.id = id; S.ventas = {}; S.ventasListas = false; S.imgs = {}; S.pres = []; S.hist = []; Object.assign(ui, { filtro: 'todos', q: '', multi: false, sel: [], det: {}, recEnv: {} });
+  ls.set('rifa-ult-' + usuario.uid, id); pantallaRifa();
+  const falla = e => setConn('error', errTxt(e));
+  offs.rifa.push(rRef().collection('ventas').onSnapshot({ includeMetadataChanges: true }, s => {
+    meta(s); if (!S.ventasListas || s.docChanges().length) { const o = {}; s.docs.forEach(d => { if (/^\d\d$/.test(d.id)) o[d.id] = d.data() }); S.ventas = o; S.ventasListas = true; pintar() }
+  }, falla));
+  offs.rifa.push(rRef().collection('imgs').onSnapshot(s => { S.imgs = {}; s.docs.forEach(d => { S.imgs[d.id] = d.data().data }); baseAfiche = null; pintar() }, falla));
+  offs.rifa.push(rRef().collection('historial').orderBy('t', 'desc').limit(25).onSnapshot(s => { S.hist = s.docs.map(d => Object.assign({ id: d.id }, d.data())); pintarSec('actividad') }, () => { }));
+  presencia.inicio();
+}
+function cerrarRifa() { if (!S.id) return; presencia.fin(); publica.fin(); cerrar('rifa'); S.id = null; if (hoja.open) hoja.close() }
+
+/* Quién está y qué número tiene abierto. Es un aviso; lo que impide la doble venta es la transacción. */
+const presencia = {
+  disp: (() => { let d = ls.get('rifa-disp'); if (!d) { d = Math.random().toString(36).slice(2, 10); ls.set('rifa-disp', d) } return d })(),
+  nums: [], desfase: 0, t: null, ref: null,
+  inicio() {
+    this.nums = []; this.ref = rRef().collection('presencia').doc(usuario.uid + '-' + this.disp); this.pulso(); this.t = setInterval(() => { if (!document.hidden) this.pulso(); pintarPres() }, 45000);
+    offs.rifa.push(rRef().collection('presencia').onSnapshot(s => {
+      const mio = s.docs.find(d => d.id === this.ref.id && !d.metadata.hasPendingWrites); if (mio && !s.metadata.fromCache && mio.data().visto && mio.data().visto.toMillis && !this.cal) { this.cal = 1; this.desfase = mio.data().visto.toMillis() - Date.now() }
+      S.pres = s.docs.filter(d => d.id !== (this.ref && this.ref.id)).map(d => d.data()); pintarPres(); pintarGrid(); if (hojaRef.ventas) hojaRef.ventas()
+    }, () => { }));
+  },
+  pulso() { this.cal = 0; if (this.ref) this.ref.set({ uid: usuario.uid, nombre: miNombre().slice(0, 40), visto: FV.serverTimestamp(), nums: this.nums }).catch(() => { }) },
+  tomar(n) { if (JSON.stringify(n) === JSON.stringify(this.nums)) return; this.nums = n; this.pulso() },
+  fin() { clearInterval(this.t); if (this.ref) this.ref.delete().catch(() => { }); this.ref = null; this.nums = [] },
+  vivos() { const a = Date.now() + this.desfase; return S.pres.filter(p => !p.visto || !p.visto.toMillis || a - p.visto.toMillis() < 120000) },
+  quien(n) { const p = this.vivos().find(p => (p.nums || []).includes(n)); return p ? p.nombre : null }
+};
+addEventListener('pagehide', () => { if (presencia.ref) presencia.ref.delete().catch(() => { }) });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && presencia.ref) presencia.pulso() });
+
+/* Enlace público: un documento aparte, sin nombres ni teléfonos. Las ventas lo actualizan en la misma
+   transacción y el teléfono del dueño lo corrige si algo quedó distinto. */
+const pRef = t => db.collection('publicas').doc(t);
+const publica = {
+  tok: null, off: null, doc: null, t: null,
+  datos() { const c = C(), t = TB(); return { rifa: S.id, cfg: { nombre: c.nombre, premio: c.premio, fecha: c.fecha, precio: c.precio, loteria: c.loteria, organiza: c.organiza, contacto: c.contacto }, marca: { icono: t.icono, emoji: t.emoji }, vendidos: Object.keys(S.ventas).sort(), ganador: R().ganador || null, fk: (img('foto') || '').length } },
+  async completa() { const d = this.datos(), f = img('foto'); d.foto = f ? await comprimir(aBlob(f), 700, 160000) : ''; return d },
+  igual() { const a = this.datos(), b = this.doc || {}, j = x => JSON.stringify(x); return a.fk === b.fk && a.ganador === (b.ganador || null) && j(a.vendidos) === j((b.vendidos || []).slice().sort()) && Object.keys(a.cfg).every(k => a.cfg[k] === (b.cfg || {})[k]) && Object.keys(a.marca).every(k => a.marca[k] === (b.marca || {})[k]) },
+  oir() {
+    if (!S.id || !dueno()) return; const t = R().publico || null;
+    if (t !== this.tok) { this.fin(); this.tok = t; if (t) this.off = pRef(t).onSnapshot(d => { this.doc = d.exists ? d.data() : {}; this.revisar() }, () => { }) } this.revisar();
+  },
+  revisar() {
+    clearTimeout(this.t); if (!this.tok || !this.doc || !S.ventasListas || conn.s !== 'ok' || this.igual()) return;
+    this.t = setTimeout(async () => { const t = this.tok, id = S.id; if (!t || conn.s !== 'ok' || this.igual()) return; const d = await this.completa().catch(() => null); if (d && t === this.tok && id === S.id) pRef(t).set(d).catch(() => { }) }, 3000);
+  },
+  fin() { clearTimeout(this.t); if (this.off) this.off(); this.off = this.tok = this.doc = null }
+};
+
+/* --- Escrituras con transacción: o se guarda todo o no se guarda nada --- */
+const evento = (tx, tipo, nums, txt, antes) => tx.set(rRef().collection('historial').doc(), Object.assign({ t: FV.serverTimestamp(), uid: usuario.uid, por: miNombre().slice(0, 40), tipo, nums, txt: txt.slice(0, 400) }, antes ? { antes } : {}));
+const firma = v => Object.assign({}, v, { por: usuario.uid, porNombre: miNombre().slice(0, 40) });
+function vender(mapa, tipo) {
+  const ns = Object.keys(mapa).sort();
+  return espera(db.runTransaction(async tx => {
+    const rf = (await tx.get(rRef())).data(), ss = await Promise.all(ns.map(n => tx.get(vRef(n)))), ocup = ns.filter((n, i) => ss[i].exists);
+    if (ocup.length) throw { ocup, txt: (ocup.length > 1 ? 'Los números ' : 'El número ') + ocup.join(', ') + (ocup.length > 1 ? ' ya se vendieron' : ' ya se vendió') + '. No se guardó nada: escoge otro.' };
+    ns.forEach(n => tx.set(vRef(n), firma(Object.assign({}, mapa[n], { v: 1 }))));
+    if (rf.publico) tx.update(pRef(rf.publico), { vendidos: FV.arrayUnion(...ns) });
+    const a = mapa[ns[0]]; evento(tx, tipo || 'venta', ns, (tipo === 'restaurar' ? 'Restauró ' : 'Vendió ') + ns.join(', ') + ' a ' + a.nombre + ' · ' + PAGOS[a.pago][1]);
+  }), 20000);
+}
+/* cambio: campos nuevos, o una función que los calcula con lo que hay guardado en ese instante. */
+function cambiar(ns, vers, cambio, txt, extra) {
+  return espera(db.runTransaction(async tx => {
+    const ss = await Promise.all(ns.map(n => tx.get(vRef(n))));
+    ss.forEach((s, i) => { if (!s.exists || s.data().v !== vers[ns[i]]) throw { txt: 'Otra persona acaba de cambiar el ' + ns[i] + '. No se guardó: revisa el dato nuevo.' } });
+    const act = {}; ss.forEach((s, i) => { const o = s.data(), m = recibido(o); act[ns[i]] = Object.assign({ comp: null }, o, { tra: m[0], efe: m[1] }) });
+    const c = typeof cambio === 'function' ? cambio(act) : null;
+    ns.forEach(n => tx.set(vRef(n), firma(Object.assign({}, act[n], c ? c[n] : cambio, { v: act[n].v + 1 }))));
+    if (extra) extra(tx, act); evento(tx, 'cambio', ns, txt);
+  }), 20000);
+}
+/* Libera números. Si la compra tiene más números, lo que ya pagó pasa a los que conserva y se informa lo que sobra. */
+function liberar(ns) {
+  const resto = lote(ns[0]).filter(n => !ns.includes(n));
+  return espera(db.runTransaction(async tx => {
+    const rf = (await tx.get(rRef())).data(), todos = ns.concat(resto), ss = await Promise.all(todos.map(n => tx.get(vRef(n)))), act = {}, antes = {}; let sobra = 0;
+    ss.forEach((s, i) => { if (s.exists) { const o = s.data(), m = recibido(o); act[todos[i]] = Object.assign({ comp: null }, o, { tra: m[0], efe: m[1] }) } });
+    const k = ns.filter(n => act[n]), q = resto.filter(n => act[n] && act[n].lote === act[k[0]].lote); if (!k.length) throw { txt: 'Ese número ya estaba libre.' };
+    k.forEach(n => antes[n] = Object.assign({}, act[n], { comp: null }));
+    if (q.length) {
+      const vals = l => Object.fromEntries(l.map(n => [n, valor(act[n])])), s = sumar(k.concat(q).map(n => act[n])), sin = act[k[0]].pago === 'pagado';
+      if (sin) sobra = sumar(k.map(n => act[n])).tot;
+      else { const nu = repartir(vals(q), s.tra, s.efe), qd = sumar(q.map(n => Object.assign({}, act[n], nu[n]))), dv = repartir(vals(k), s.tra - qd.tra, s.efe - qd.efe); sobra = s.tra + s.efe - qd.tra - qd.efe; q.forEach(n => tx.set(vRef(n), firma(Object.assign({}, act[n], nu[n], { v: act[n].v + 1 })))); k.forEach(n => Object.assign(antes[n], dv[n])) }
+      k.forEach(n => antes[n].lote = null);
+    } else { sobra = act[k[0]].pago === 'pagado' ? sumar(k.map(n => act[n])).tot : k.reduce((a, n) => a + act[n].tra + act[n].efe, 0); if (act[k[0]].comp) tx.delete(cRef(act[k[0]].comp)) }
+    k.forEach(n => tx.delete(vRef(n))); if (rf.publico) tx.update(pRef(rf.publico), { vendidos: FV.arrayRemove(...k) });
+    evento(tx, 'liberar', k, 'Liberó ' + k.join(', ') + ' (era de ' + antes[k[0]].nombre + ')' + (sobra ? ' · por devolver ' + fmt(sobra) : ''), antes); return sobra;
+  }), 20000);
+}
+const cRef = id => rRef().collection('comprobantes').doc(id);
+async function porTandas(ops) { for (let i = 0; i < ops.length; i += 20) { const b = db.batch(); ops.slice(i, i + 20).forEach(f => f(b)); await b.commit() } }
+async function crearRifa(datos, ventas, imgs) {
+  const ref = db.collection('rifas').doc();
+  await espera(ref.set(Object.assign({ dueno: usuario.uid, duenoNombre: miNombre().slice(0, 40), editores: [], lectores: [], ganador: null, tablero: TAB0, creada: Date.now() }, datos)), 20000);
+  const ops = [];
+  Object.keys(imgs || {}).forEach(k => { if (['foto', 'qr', 'afiche'].includes(k) && IMG_OK.test(imgs[k] || '')) ops.push(b => b.set(ref.collection('imgs').doc(k), { data: imgs[k] })) });
+  Object.keys(ventas || {}).forEach(n => ops.push(b => b.set(ref.collection('ventas').doc(n), firma(Object.assign({}, ventas[n], { v: 1 })))));
+  await porTandas(ops); return ref.id;
+}
+async function borrarRifa(id) {
+  const ref = db.collection('rifas').doc(id), ops = [], r = S.rifas[id] || {}, cs = new Set(); if (r.publico) await pRef(r.publico).delete();
+  for (const k of ['ventas', 'imgs', 'historial', 'presencia']) (await ref.collection(k).get()).docs.forEach(d => { if (k === 'ventas' && d.data().comp) cs.add(d.data().comp); ops.push(b => b.delete(d.ref)) });
+  cs.forEach(c => ops.push(b => b.delete(ref.collection('comprobantes').doc(c))));
+  await porTandas(ops); await ref.delete();
+}
+/* Normaliza una venta que llega de un respaldo o de una lista. */
+function ventaLimpia(v, precio) {
+  let p = String(v.pago || (v.pagado ? 'pagado' : 'debe')).toLowerCase(); const val = pesos(v.valor != null && v.valor !== '' ? v.valor : precio), hay = pesos(v.tra) + pesos(v.efe) > 0; if (!PAGOS[p]) p = 'debe'; if (p === 'mixto' && !hay) p = 'pagado'; const s = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
+  return { nombre: s(v.nombre, 80) || 'Sin nombre', tel: s(v.tel, 20), nota: s(v.nota, 300), pago: p, valor: val, tra: p === 'pagado' ? 0 : hay ? pesos(v.tra) : p === 'transferencia' ? val : 0, efe: p === 'pagado' ? 0 : hay ? pesos(v.efe) : p === 'efectivo' ? val : 0, comp: null, fecha: isNaN(Date.parse(v.fecha)) ? new Date().toISOString() : new Date(v.fecha).toISOString(), recordado: v.recordado ? s(v.recordado, 40) : null, lote: v.lote ? s(v.lote, 60).replace(/\//g, '-') : null };
+}
+
+/* ---------- 3 · Mensajes de WhatsApp ---------- */
+const lote = n => { const v = S.ventas[n]; return !v || !v.lote ? [n] : Object.keys(S.ventas).filter(k => S.ventas[k].lote === v.lote).sort() };
+const cuenta = ns => sumar(ns.map(n => S.ventas[n]).filter(Boolean));
+const total = ns => cuenta(ns).tot;
+const partes = c => [c.tra ? fmt(c.tra) + ' por transferencia' : '', c.efe ? fmt(c.efe) + ' en efectivo' : ''].filter(Boolean).join(' y ');
+const medioTxt = (v, k) => v.pago === 'transferencia' ? 'pagado por transferencia' : v.pago === 'efectivo' ? 'pagado en efectivo' : v.pago === 'mixto' ? 'pagado: ' + partes(k) : 'pagado';
+function infoPago(E) { const c = C(), q = img('qr'); return !c.llave && !q ? '' : (E ? '💳 ' : '') + 'Puedes pagar ' + (c.llave ? 'con la llave: *' + c.llave + '*' : '') + (q ? (c.llave ? ' o ' : '') + 'escaneando el QR que te compartimos' : '') + '.' }
+const juega = c => (c.loteria ? 'Juega con la ' + c.loteria : 'Juega') + (c.fecha ? ' el ' + fechaTxt(c.fecha) : ' (fecha por confirmar)') + '.';
+function msgCompra(ns) {
+  const v = S.ventas[ns[0]], c = C(), E = c.emojis !== false, k = ns.length;
+  return ['¡Hola ' + v.nombre + '!' + (E ? ' 🎉' : ''), 'Confirmamos ' + (k > 1 ? 'tus números *' : 'tu número *') + ns.join(', ') + '* para la rifa' + (c.premio ? ' de *' + c.premio + '*' : '') + '.', (E ? '🎰 ' : '') + juega(c),
+  (E ? '💵 ' : '') + 'Valor: ' + fmt(total(ns)) + (k > 1 ? ' (' + k + ' boletas)' : '') + (v.pago === 'abono' ? '. Abonaste ' + partes(cuenta(ns)) + ' y queda pendiente *' + fmt(cuenta(ns).saldo) + '*' + (E ? ' ⏳' : '') : debe(v) ? ' (pendiente de pago' + (E ? ' ⏳' : '') + ')' : ' (' + medioTxt(v, cuenta(ns)) + (E ? ' ✅' : '') + ')')]
+    .concat(debe(v) ? [infoPago(E)] : []).filter(Boolean).concat('', '¡Muchas gracias por tu compra y mucha suerte!' + (E ? ' 🍀' : '')).join('\n');
+}
+function msgRec(ns) {
+  const v = S.ventas[ns[0]], c = C(), E = c.emojis !== false, p = ns.length > 1;
+  return ['Hola ' + v.nombre + ', te escribimos de la rifa' + (c.premio ? ' de *' + c.premio + '*' : '') + '.' + (E ? ' 🎟️' : ''), (p ? 'Tus números *' : 'Tu número *') + ns.join(', ') + (p ? '* tienen' : '* tiene') + ' pendiente el pago de ' + fmt(cuenta(ns).saldo) + (v.pago === 'abono' ? ' (ya abonaste ' + fmt(cuenta(ns).tra + cuenta(ns).efe) + ')' : '') + '. ' + juega(c), infoPago(E),
+  'Por favor realiza el pago antes del sorteo para asegurar ' + (p ? 'tus números' : 'tu número') + '. ¡Muchas gracias!' + (E ? ' 🙏' : '')].filter(Boolean).join('\n');
+}
+function msgGana(n) { const v = S.ventas[n], c = C(), E = c.emojis !== false; return '¡Felicitaciones ' + v.nombre + '!' + (E ? ' 🏆🎉' : '') + '\nTu número *' + n + '* fue el ganador de la rifa' + (c.premio ? ' de *' + c.premio + '*' : '') + (c.loteria ? ' con la ' + c.loteria : '') + '. ¡Gracias por participar!' }
+
+/* ---------- 4 · Iconos para tachar y afiche ---------- */
+/* Cada icono se dibuja en un cuadro de 100 x 100 con centro en 0,0. */
+const pol = (c, p, f, b) => { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = f; c.fill(); if (b) { c.strokeStyle = b; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke() } };
+const cir = (c, x, y, r, f, b) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); if (b) { c.strokeStyle = b; c.lineWidth = 4; c.stroke() } };
+const estr = (c, x, y, r, f, b) => pol(c, Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return [x + q * Math.cos(a), y + q * Math.sin(a)] }), f, b);
+const caja = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() };
+const ICONOS = {
+  estrella: ['Estrella', c => estr(c, 0, 3, 48, '#ffc21a', '#a86a00')],
+  arbol: ['Árbol', c => { c.fillStyle = '#6b3f1d'; c.fillRect(-7, 34, 14, 14); [[36, -2, 40], [14, -22, 32], [-8, -42, 23]].forEach(t => pol(c, [[0, t[1]], [t[2], t[0]], [-t[2], t[0]]], '#23893f', '#0f4a20'));[[-18, 26, '#e53935'], [16, 22, '#ffd54f'], [2, 4, '#e53935'], [-9, -14, '#ffd54f']].forEach(o => cir(c, o[0], o[1], 5, o[2])); estr(c, 0, -42, 10, '#ffd54f', null) }],
+  bala: ['Bala', c => { c.rotate(.35); c.beginPath(); c.moveTo(-15, -8); c.quadraticCurveTo(-14, -38, 0, -48); c.quadraticCurveTo(14, -38, 15, -8); c.closePath(); c.fillStyle = '#c56a35'; c.fill(); c.strokeStyle = '#5b2d10'; c.lineWidth = 4; c.stroke(); caja(c, -17, -9, 34, 46, 3); c.fillStyle = '#e8b73a'; c.fill(); c.stroke(); caja(c, -20, 37, 40, 9, 3); c.fillStyle = '#b9851c'; c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-10, -4, 6, 36) }],
+  balota: ['Balota', c => { cir(c, 0, 0, 44, '#e02b2b', '#7c0f0f'); cir(c, 0, 0, 23, '#fff'); c.fillStyle = '#111'; c.font = '700 32px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('99', 0, 2); cir(c, -20, -26, 6, 'rgba(255,255,255,.65)') }],
+  navidad: ['Bola navideña', c => { caja(c, -8, -46, 16, 12, 3); c.fillStyle = '#d9a520'; c.fill(); cir(c, 0, 8, 38, '#c4161c', '#6d0a0e'); c.save(); c.beginPath(); c.arc(0, 8, 36, 0, 7); c.clip(); c.fillStyle = '#ffd54f'; c.fillRect(-40, 2, 80, 12); c.restore(); cir(c, -15, -9, 6, 'rgba(255,255,255,.65)') }],
+  x: ['Equis', c => { c.lineCap = 'round'; [['#fff', 24], ['#d11f1f', 15]].forEach(k => { c.strokeStyle = k[0]; c.lineWidth = k[1]; c.beginPath(); c.moveTo(-34, -34); c.lineTo(34, 34); c.moveTo(34, -34); c.lineTo(-34, 34); c.stroke() }) }],
+  corazon: ['Corazón', c => { c.beginPath(); c.moveTo(0, 42); c.bezierCurveTo(-70, -4, -38, -58, 0, -22); c.bezierCurveTo(38, -58, 70, -4, 0, 42); c.closePath(); c.fillStyle = '#e8285a'; c.fill(); c.strokeStyle = '#830f2f'; c.lineWidth = 4; c.stroke() }],
+  trebol: ['Trébol', c => { c.strokeStyle = '#155f2c'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(4, 28, 16, 44); c.stroke();[[-18, -18], [18, -18], [-18, 14], [18, 14]].forEach(p => cir(c, p[0], p[1], 19, '#2fa24f', '#155f2c')); cir(c, 0, -2, 12, '#2fa24f') }],
+  regalo: ['Regalo', c => { caja(c, -36, -8, 72, 50, 5); c.fillStyle = '#7a2bbd'; c.fill(); caja(c, -42, -22, 84, 20, 5); c.fillStyle = '#9a4be0'; c.fill(); c.fillStyle = '#ffd54f'; c.fillRect(-7, -22, 14, 64); c.strokeStyle = '#ffd54f'; c.lineWidth = 8; c.beginPath(); c.ellipse(-14, -32, 13, 9, .5, 0, 7); c.stroke(); c.beginPath(); c.ellipse(14, -32, 13, 9, -.5, 0, 7); c.stroke() }],
+  chulo: ['Chulo', c => { cir(c, 0, 0, 44, '#1e9e52', '#0b5128'); c.strokeStyle = '#fff'; c.lineWidth = 13; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-21, 2); c.lineTo(-6, 18); c.lineTo(22, -16); c.stroke() }]
+};
+function icono(c, t, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
+  if (t.icono === 'emoji' && t.emoji) { c.font = '78px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#111'; c.fillText(t.emoji, 0, 6) } else (ICONOS[t.icono] || ICONOS.estrella)[1](c);
+  c.restore();
+}
+const COLORES = { crema: ['Crema', '#f6e3ae', '#fffbe6', '#fbeecb', '#8b422f', '#24472a', '#9c1c1c', '#fff'], blanco: ['Blanco', '#e6efe9', '#ffffff', '#f3f7f4', '#0d5c3b', '#12211a', '#0d5c3b', '#fff'], noche: ['Noche', '#101d3d', '#fdf6dc', '#f1dfa2', '#e0a72b', '#101d3d', '#e0a72b', '#101d3d'], rosa: ['Rosa', '#ffd9e6', '#ffffff', '#fff0f5', '#c2185b', '#6d0f36', '#c2185b', '#fff'] };
+const FT = '"Barlow Condensed","Arial Narrow",sans-serif';
+function texto(c, t, x, y, max, px, peso) { let s = px; do { c.font = (peso || 700) + ' ' + s + 'px ' + FT; s -= 2 } while (c.measureText(t).width > max && s > 14); c.fillText(t, x, y) }
+function parrafo(c, t, x, y, max, px, lineas) { let s = px, l; do { c.font = '700 ' + s + 'px ' + FT; l = ['']; t.split(/\s+/).forEach(p => { const q = (l[l.length - 1] + ' ' + p).trim(); if (c.measureText(q).width > max && l[l.length - 1]) l.push(p); else l[l.length - 1] = q }); s -= 3 } while ((l.length > lineas || l.some(q => c.measureText(q).width > max)) && s > 20); l.forEach((q, i) => c.fillText(q, x, y + i * s * 1.12)); return y + (l.length - 1) * s * 1.12 }
+/* Busca en la imagen un espacio liso y grande donde quepa el tablero. */
+function buscarZona(im) {
+  const W = 60, H = Math.max(10, Math.round(60 * im.height / im.width)); if (H > 240) return null;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, p = (i, j, k) => d[(j * W + i) * 4 + k], liso = [];
+  for (let j = 0; j < H; j++)for (let i = 0; i < W; i++) { let m = 0; for (const q of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const a = i + q[0], b = j + q[1]; if (a < 0 || b < 0 || a >= W || b >= H) continue; for (let k = 0; k < 3; k++)m = Math.max(m, Math.abs(p(i, j, k) - p(a, b, k))) } liso.push(m < 13) }
+  const alt = Array(W).fill(0); let mej = null;
+  for (let j = 0; j < H; j++) { for (let i = 0; i < W; i++)alt[i] = liso[j * W + i] ? alt[i] + 1 : 0; for (let i = 0; i < W; i++) { let h = Infinity; for (let k = i; k < W; k++) { h = Math.min(h, alt[k]); if (!h) break; const w = k - i + 1; if (w / W >= .38 && h / H >= .3 && w / h > .45 && w / h < 1.7 && (!mej || w * h > mej.a)) mej = { a: w * h, x: i / W, y: (j - h + 1) / H, w: w / W, h: h / H } } } }
+  if (!mej) return null; const m = .012, r = n => Math.round(n * 1e4) / 1e4; return { x: r(mej.x + m), y: r(mej.y + m), w: r(mej.w - 2 * m), h: r(mej.h - 2 * m) };
+}
+function tablero(c, x, y, w, h, t, vend, gana) {
+  const k = COLORES[t.color] || COLORES.crema, pw = w / 10, ph = h / 10, cw = pw * .94, ch = ph * .9;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  TODOS.forEach((n, i) => {
+    const a = x + (i % 10) * pw + (pw - cw) / 2, b = y + Math.floor(i / 10) * ph + (ph - ch) / 2, s = vend.has(n), g = c.createLinearGradient(0, b, 0, b + ch);
+    caja(c, a, b, cw, ch, Math.min(cw, ch) * .2); g.addColorStop(0, k[2]); g.addColorStop(1, k[3]); c.fillStyle = g; c.fill(); c.lineWidth = n === gana ? cw * .1 : Math.max(1.5, cw * .05); c.strokeStyle = n === gana ? '#ffb300' : k[4]; c.stroke();
+    c.font = '700 ' + Math.min(cw * .74, ch * .72) + 'px ' + FT; c.globalAlpha = s ? .45 : 1; c.fillStyle = k[5]; c.fillText(n, a + cw / 2, b + ch * .54); c.globalAlpha = 1;
+    if (s) icono(c, t, a + cw / 2, b + ch / 2, Math.min(cw, ch) * .92);
+  });
+}
+let baseAfiche = null, afTurno = 0, afUrl = null, afBlob = null, afTimer = 0;
+const modoReal = t => !img('afiche') ? 'abajo' : t.modo === 'auto' ? (t.zona ? 'zona' : 'abajo') : t.modo;
+async function hacerAfiche() {
+  const t = TB(), c = C(), vend = new Set(Object.keys(S.ventas)), k = COLORES[t.color] || COLORES.crema, afi = img('afiche'), top = afi || img('foto'), modo = modoReal(t), cv = document.createElement('canvas'), x = cv.getContext('2d');
+  if (!baseAfiche) baseAfiche = { im: top ? await cargaImg(top).catch(() => null) : null };
+  try { await espera(Promise.all([document.fonts.load('700 40px "Barlow Condensed"')]), 2500) } catch (e) { }
+  const im = baseAfiche && baseAfiche.im;
+  if (modo === 'zona' && im) {
+    const z = t.zona || { x: .1, y: .45, w: .8, h: .5 }, e = Math.max(1, 1000 / im.width); cv.width = im.width * e; cv.height = im.height * e; x.drawImage(im, 0, 0, cv.width, cv.height);
+    tablero(x, z.x * cv.width, z.y * cv.height, z.w * cv.width, z.h * cv.height, t, vend, R().ganador);
+  } else {
+    const W = 1080, hi = im ? Math.min(afi ? 2400 : 1500, Math.round(W * im.height / im.width)) : 0, info = afi ? 0 : 330, ban = 104, th = 930; cv.width = W; cv.height = hi + info + ban + th + 40;
+    x.fillStyle = k[1]; x.fillRect(0, 0, W, cv.height);
+    if (im) { const e = Math.max(W / im.width, hi / im.height), w = im.width * e, h = im.height * e; x.save(); x.beginPath(); x.rect(0, 0, W, hi); x.clip(); x.drawImage(im, (W - w) / 2, (hi - h) / 2, w, h); x.restore() }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (info) {
+      const osc = t.color === 'noche'; x.fillStyle = osc ? k[4] : k[6]; const y = parrafo(x, c.nombre, W / 2, hi + 62, W - 100, 92, 1); x.fillStyle = osc ? '#fff' : k[5]; if (c.premio) parrafo(x, c.premio, W / 2, y + 74, W - 110, 46, 2);
+      texto(x, [c.loteria, c.fecha ? fechaTxt(c.fecha) : 'Fecha por confirmar'].filter(Boolean).join(' · '), W / 2, hi + 238, W - 90, 40, 600); x.fillStyle = osc ? k[4] : k[6]; texto(x, 'Boleta ' + fmt(c.precio) + (c.organiza ? ' · Organiza ' + c.organiza : ''), W / 2, hi + 292, W - 90, 46);
+    }
+    x.fillStyle = k[6]; x.fillRect(0, hi + info, W, ban - 16); x.fillStyle = k[7]; texto(x, vend.size >= 100 ? '¡Todo vendido!' : 'Escoge tu número', W / 2, hi + info + 46, W - 80, 62);
+    tablero(x, 24, hi + info + ban, W - 48, th, t, vend, R().ganador);
+  }
+  return cv;
+}
+function pintarAfiche() {
+  if (!$('#af') || !ui.abierto.afiche) return; clearTimeout(afTimer);
+  afTimer = setTimeout(async () => {
+    const id = S.id, yo = ++afTurno; try { const cv = await hacerAfiche(); if (yo !== afTurno || id !== S.id) return; const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9)); if (yo !== afTurno || !$('#af')) return; afBlob = b; const u = URL.createObjectURL(b), i = $('#af'); i.onload = () => { if (afUrl && afUrl !== u) URL.revokeObjectURL(afUrl); afUrl = u }; i.src = u; pintarZona() } catch (e) { if (S.id) toast('No se pudo dibujar el afiche') }
+  }, 180);
+}
+function pintarZona() {
+  const z = $('#zona'); if (!z) return; const t = TB(), ver = ui.mover && modoReal(t) === 'zona' && dueno(); z.hidden = !ver; if (!ver) return;
+  const q = ui.zona || t.zona || { x: .1, y: .45, w: .8, h: .5 }; ui.zona = q; z.style.cssText = ['left:' + q.x * 100, 'top:' + q.y * 100, 'width:' + q.w * 100, 'height:' + q.h * 100].join('%;') + '%';
+}
+document.addEventListener('pointerdown', e => {
+  const z = e.target.closest && e.target.closest('#zona'); if (!z) return; e.preventDefault(); const m = e.target.tagName === 'I', b = $('#pv').getBoundingClientRect(), o = Object.assign({}, ui.zona), x0 = e.clientX, y0 = e.clientY, lim = (v, a, c) => Math.min(c, Math.max(a, v)); try { z.setPointerCapture(e.pointerId) } catch (x) { }
+  const mv = v => { const dx = (v.clientX - x0) / b.width, dy = (v.clientY - y0) / b.height; ui.zona = m ? { x: o.x, y: o.y, w: lim(o.w + dx, .2, 1 - o.x), h: lim(o.h + dy, .12, 1 - o.y) } : { w: o.w, h: o.h, x: lim(o.x + dx, 0, 1 - o.w), y: lim(o.y + dy, 0, 1 - o.h) }; pintarZona() };
+  const up = () => { z.removeEventListener('pointermove', mv); z.removeEventListener('pointerup', up); z.removeEventListener('pointercancel', up) };
+  z.addEventListener('pointermove', mv); z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
+});
+
+/* ---------- 5 · Pantallas de entrada ---------- */
+const app = $('#app'), hoja = $('#hoja');
+const btnTema = '<button class="ib" data-a="tema"></button>', btnConn = '<button class="ib conn" data-a="conn">' + ic('nube') + '<i></i></button>';
+const talonario = v => '<div class="tal" aria-hidden="true">' + [7, 12, 23, 31, 45, 58, 64, 77, 86, 99, 3, 18, 26, 39, 40, 51, 69, 72, 80, 94].map((n, i) => '<span' + (v.includes(i) ? ' class="v"' : '') + '>' + pad(n) + '</span>').join('') + '</div>';
+const pedirClave = (id, ac, t) => '<label class="f pw" for="' + id + '"><span>' + (t || 'Contraseña') + '</span><input id="' + id + '" name="clave" type="password" autocomplete="' + ac + '" required minlength="' + (ac === 'new-password' ? 8 : 6) + '"><button type="button" data-a="verclave" data-i="' + id + '">Mostrar</button></label>';
+
+function pantallaConfig(msg) {
+  app.innerHTML = '<div class="ent">' + talonario([0, 7, 13]) + '<h1>Conecta tu Firebase</h1><div class="bol x stack"><p>Esto se hace una sola vez. Después, quien abra tu enlace solo verá el inicio de sesión.</p>' +
+    (EN_WEB ? '' : '<p class="note">Estás abriendo el archivo directo. Pega aquí tu configuración y descarga la app lista; para iniciar sesión debe estar publicada en una dirección https.</p>') +
+    '<ol class="pas"><li>En <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> crea un <b>proyecto nuevo</b> para la rifa. No uses el de otra app: las reglas del paso 3 reemplazarían las suyas.</li><li>Entra a <b>Authentication</b>, Comenzar, y habilita <b>Correo electrónico/contraseña</b>.</li><li>Entra a <b>Firestore Database</b> y crea la base en modo producción. En la pestaña <b>Reglas</b> borra lo que hay, pega estas y toca Publicar.<br><button class="btn g s" data-a="reglas" style="margin-top:6px">Copiar reglas de seguridad</button></li><li>En <b>Configuración del proyecto</b>, Tus apps, crea una app <b>Web</b> y copia el bloque <code>firebaseConfig</code>.</li><li>En Authentication, <b>Configuración</b>, Dominios autorizados, agrega la dirección donde publiques la app, por ejemplo <code>tuusuario.github.io</code>.</li></ol>' +
+    '<form data-f="config" class="stack"><label class="f" for="cfgtxt"><span>Pega aquí tu firebaseConfig</span><textarea id="cfgtxt" name="t" rows="6" class="mono" required placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, projectId: &quot;...&quot; }"></textarea></label><p class="err" role="alert">' + esc(msg || '') + '</p><div class="row"><button class="btn">Guardar y conectar</button><button type="button" class="btn g" data-a="lista">Descargar app lista</button></div><p class="mut">"Descargar app lista" te da el archivo <b>index.html</b> con tu configuración adentro. Ese es el que publicas y compartes.</p></form></div></div>';
+}
+let modoEnt = 'entrar';
+function pantallaEntrar(msg) {
+  const r = modoEnt === 'registro';
+  app.innerHTML = '<div class="ent">' + talonario([1, 4, 8, 12, 19]) + '<h1>Rifa 00-99</h1><div class="bol"><div class="tabs" role="tablist"><button role="tab" aria-selected="' + !r + '" data-a="modoent" data-v="entrar">Entrar</button><button role="tab" aria-selected="' + r + '" data-a="modoent" data-v="registro">Crear cuenta</button></div><form data-f="' + (r ? 'registro' : 'entrar') + '" class="stack">' +
+    (r ? '<label class="f" for="enom"><span>Tu nombre</span><input id="enom" name="nombre" required maxlength="40" autocomplete="name"></label>' : '') +
+    '<label class="f" for="ecor"><span>Usuario (tu correo)</span><input id="ecor" name="correo" type="email" inputmode="email" autocomplete="username" autocapitalize="off" required value="' + esc(ls.get('rifa-correo')) + '"></label>' + pedirClave('ecla', r ? 'new-password' : 'current-password', r ? 'Contraseña (mínimo 8 caracteres)' : '') +
+    '<p class="err" role="alert">' + esc(msg || '') + '</p><button class="btn">' + (r ? 'Crear cuenta' : 'Entrar') + '</button>' + (r ? '<p class="mut">Tus rifas solo las ven tú y las personas que invites. Quien administra esta app en Firebase cuida la base de datos y puede acceder a ella para mantenimiento.</p>' : '<button type="button" class="lnk" data-a="olvido">Olvidé mi contraseña</button>') + '</form></div></div>';
+}
+const cargando = t => { app.innerHTML = '<div class="load">' + (t || 'Cargando…') + '</div>' };
+function avisoCorreo() { return usuario.emailVerified ? '' : '<div class="note b stack"><p><b>Verifica tu correo.</b> Te enviamos un mensaje a ' + esc(correo()) + ' (mira también en spam). Es necesario para entrar a rifas que otra persona comparta contigo.</p><div class="row"><button class="btn s" data-a="yaverifique">Ya lo verifiqué</button><button class="btn g s" data-a="reenviar">Enviar de nuevo</button></div></div>' }
+function pantallaLista() {
+  const ids = Object.keys(S.rifas).sort((a, b) => (S.rifas[b].creada || 0) - (S.rifas[a].creada || 0)), mias = ids.filter(i => rol(S.rifas[i]) === 'dueno'), otras = ids.filter(i => rol(S.rifas[i]) !== 'dueno');
+  const li = i => { const r = S.rifas[i], c = r.cfg || {}; return '<button class="rf" data-a="abrir" data-id="' + esc(i) + '"><b>' + esc(c.nombre || 'Rifa') + '</b><span>' + esc([c.premio, c.fecha ? fechaTxt(c.fecha) : 'Sin fecha', rol(r) === 'dueno' ? '' : 'De ' + (r.duenoNombre || 'otra persona') + (rol(r) === 'editor' ? ' · puedes editar' : ' · solo ver')].filter(Boolean).join(' · ')) + '</span></button>' };
+  app.innerHTML = '<div class="bar"><div class="w"><h1>Mis rifas</h1>' + btnConn + btnTema + '<button class="ib" data-a="cuenta" aria-label="Mi cuenta">' + ic('yo') + '</button></div></div><main class="w stack" style="padding-block:16px 60px">' +
+    (S.sinPermiso ? '<p class="note"><b>Firebase no dio permiso.</b> Faltan publicar las reglas de seguridad en Firestore. <button class="lnk" data-a="reglas">Copiar reglas</button></p>' : '') + (cfgFija ? '' : '<p class="note">La configuración de Firebase solo está en este teléfono. Para que otros puedan registrarse, descarga la app lista y publícala. <button class="lnk" data-a="lista">Descargar app lista</button></p>') + avisoCorreo() +
+    '<div>' + (mias.map(li).join('') || '<p class="mut" style="padding:14px 0">Aún no tienes rifas. Crea la primera o trae un respaldo.</p>') + '</div><div class="row"><button class="btn" data-a="nueva">Crear rifa</button><div class="btn g fb">Importar respaldo<input type="file" accept=".json,application/json" data-up="respaldo" aria-label="Importar respaldo"></div></div>' + (otras.length ? '<h2 style="font-size:24px;margin-top:14px">Compartidas conmigo</h2><div>' + otras.map(li).join('') + '</div>' : '') + '</main>';
+  tema(); pintarConn();
+}
+const VER = /^#ver-([\w-]{10,40})$/; let soloVer = false;
+let primera = true, vista = '';
+function ruta() {
+  if (soloVer || !usuario || !S.listo) return; const m = /^#rifa-([\w-]+)$/.exec(location.hash);
+  if (primera) { primera = false; const u = ls.get('rifa-ult-' + usuario.uid), ks = Object.keys(S.rifas); if (!m) { const d = S.rifas[u] ? u : ks.length === 1 ? ks[0] : null; if (d) { history.replaceState(null, '', location.pathname + location.search); location.hash = 'rifa-' + d; return } } }
+  if (m && S.rifas[m[1]]) { vista = 'rifa'; if (S.id === m[1]) { pintar(); return } abrirRifa(m[1]); return }
+  if (m && S.id === m[1]) toast('Ya no tienes acceso a esa rifa');
+  cerrarRifa(); vista = 'lista'; pantallaLista();
+}
+addEventListener('hashchange', () => { if (soloVer || VER.test(location.hash)) location.reload(); else ruta() });
+const irLista = () => { history.pushState(null, '', location.pathname + location.search); ruta() };
+
+/* ---------- 6 · Pantalla de la rifa ---------- */
+const SECS = { numeros: 'Números', afiche: 'Afiche con tablero', compradores: 'Compradores', cobros: 'Cobros pendientes', meta: 'Meta de ventas', ganador: 'Número ganador', publico: 'Enlace para compradores', personas: 'Quién puede editar', actividad: 'Actividad', ajustes: 'Ajustes de la rifa', respaldo: 'Respaldo y listas' };
+function pantallaRifa() {
+  ui.mover = false; ui.zona = null; afBlob = null; baseAfiche = null; if (afUrl) URL.revokeObjectURL(afUrl); afUrl = null;
+  app.innerHTML = '<div class="bar"><div class="w"><button class="ib" data-a="lista0" aria-label="Volver a mis rifas">' + ic('atras') + '</button><h1 id="tit"></h1>' + btnConn + btnTema + '<button class="ib" data-a="cuenta" aria-label="Mi cuenta">' + ic('yo') + '</button></div></div><header class="res"><div class="w" id="res"></div></header><main class="w" style="padding-bottom:90px"><div id="pres" class="mut"></div><div class="tools"><button class="lnk" data-a="todas" data-v="1">Desplegar todo</button><button class="lnk" data-a="todas" data-v="">Contraer todo</button></div>' +
+    Object.keys(SECS).map(k => '<section class="sec" id="s-' + k + '"><h2><button class="sech" data-a="tog" data-k="' + k + '" aria-expanded="false" aria-controls="b-' + k + '"><span><span class="t">' + SECS[k] + '</span><small id="r-' + k + '"></small></span>' + ic('abajo') + '</button></h2><div class="secb" id="b-' + k + '" hidden></div></section>').join('') + '</main><div id="selb"></div>';
+  $('#b-numeros').innerHTML = '<label class="f" for="q" style="font-weight:400"><input id="q" type="search" placeholder="Buscar número, nombre o teléfono" autocomplete="off" aria-label="Buscar número, nombre o teléfono"></label><div class="chips" id="chips"></div><div id="grid" class="grid"></div><div class="leg">' + [['T', 'Transferencia'], ['E', 'Efectivo'], ['M', 'Mixto'], ['A', 'Abonó'], ['D', 'Debe']].map(x => '<span><b class="b-' + x[0] + '">' + x[0] + '</b>' + x[1] + '</span>').join('') + '</div>';
+  tema(); pintarConn(); pintar();
+}
+let turno = 0;
+function pintar() { if (!S.id || !R() || turno) return; turno = requestAnimationFrame(() => { turno = 0; if (!S.id || !R() || !$('#res')) return; publica.oir(); pintarRes(); pintarPres(); pintarGrid(); Object.keys(SECS).forEach(pintarSec); if (hojaRef.ventas) hojaRef.ventas() }) }
+/* Totales de la compra a la que pertenece cada número (se recalcula solo si cambian las ventas). */
+let infoC = {};
+function info(n) { if (infoC.de !== S.ventas) { infoC = { de: S.ventas, m: {} }; grupos().forEach(ns => { const c = cuenta(ns); ns.forEach(k => infoC.m[k] = c) }) } return infoC.m[n] }
+const esDe = (n, f) => { const v = S.ventas[n], c = v && info(n); return !!v && (f === 'P' ? v.pago === 'pagado' : f === 'T' ? c.tra > 0 : f === 'E' ? c.efe > 0 : c.saldo > 0) };
+function cuentas() {
+  const o = { T: [0, 0], E: [0, 0], D: [0, 0], P: [0, 0], n: 0 }; Object.keys(S.ventas).forEach(n => { const v = S.ventas[n], c = sumar([v]); 'TEDP'.split('').forEach(f => { if (esDe(n, f)) o[f][0]++ }); o.T[1] += c.tra; o.E[1] += c.efe; o.D[1] += c.saldo; if (v.pago === 'pagado') o.P[1] += c.tot; o.n++ });
+  o.rec = o.T[1] + o.E[1] + o.P[1]; return o;
+}
+function pintarRes() {
+  const c = C(), k = cuentas(), d = diasPara(c.fecha); $('#tit').textContent = c.nombre; document.title = c.nombre + ' · Rifa 00-99';
+  $('#res').innerHTML = '<p class="sub">' + esc([c.premio, c.loteria, c.fecha ? fechaTxt(c.fecha) : 'Fecha por confirmar', fmt(c.precio) + ' la boleta'].filter(Boolean).join(' · ')) + (d === 0 ? ' · <b>El sorteo es hoy</b>' : d > 0 ? ' · <b>' + (d === 1 ? 'Falta 1 día' : 'Faltan ' + d + ' días') + '</b>' : '') + '</p><div class="big"><div class="d" style="text-align:left"><b>' + k.n + '<small> / 100</small></b><br>vendidos</div><div class="d"><strong>' + fmt(k.rec) + '</strong>recaudado</div></div><div class="prog"><i style="width:' + k.n + '%"></i></div><div class="pays">' +
+    [['T', 'Transferencia'], ['E', 'Efectivo'], ['D', 'Debe']].map(x => '<button class="pay ' + x[0] + '" data-a="filtro" data-v="' + x[0] + '" aria-pressed="' + (ui.filtro === x[0]) + '"><span>' + x[1] + '</span><b>' + fmt(k[x[0]][1]) + '</b><small>' + plural(k[x[0]][0], 'número', 'números') + '</small></button>').join('') + '</div>' + (k.P[0] ? '<p class="sub" style="margin-top:8px">Además, ' + plural(k.P[0], 'número pagado', 'números pagados') + ' sin indicar el medio: ' + fmt(k.P[1]) + '. <button class="lnk" style="color:inherit" data-a="filtro" data-v="P">Verlos</button></p>' : '');
+}
+function pintarPres() { const e = $('#pres'); if (!e) return; const v = [...new Set(presencia.vivos().map(p => p.nombre))]; e.style.paddingTop = v.length ? '10px' : 0; e.innerHTML = v.length ? '<b>' + esc(v.join(', ')) + '</b> ' + (v.length > 1 ? 'también están' : 'también está') + ' en esta rifa ahora.' : '' }
+function pasa(n) {
+  const v = S.ventas[n], f = ui.filtro; if (f === 'libre' && v) return false; if (f === 'vendido' && !v) return false; if (/^[TEDP]$/.test(f) && !esDe(n, f)) return false;
+  return !ui.q || (n + ' ' + (v ? v.nombre + ' ' + v.tel : '')).toLowerCase().includes(ui.q);
+}
+function pintarGrid() {
+  const g = $('#grid'); if (!g || !ui.abierto.numeros) return; const ed = editor(), gana = R() && R().ganador;
+  $('#chips').innerHTML = [['todos', 'Todos'], ['libre', 'Libres'], ['vendido', 'Vendidos'], ['T', 'Transferencia'], ['E', 'Efectivo'], ['D', 'Debe']].map(c => '<button class="chip" data-a="filtro" data-v="' + c[0] + '" aria-pressed="' + (ui.filtro === c[0]) + '">' + c[1] + '</button>').join('') + '<button class="chip" data-a="cp" aria-pressed="' + ui.cp + '">Vista 10 × 10</button>' + (ed ? '<button class="chip" data-a="multi" aria-pressed="' + ui.multi + '">Vender varios</button>' : '');
+  g.className = 'grid' + (ui.cp ? ' cp' : '');
+  g.innerHTML = !S.ventasListas ? '<p class="mut" style="grid-column:1/-1">Cargando números…</p>' : TODOS.filter(pasa).map(n => { const v = S.ventas[n], o = !v && presencia.quien(n), l = v && letra(v); return '<button class="c' + (v ? ' ' + l : '') + (gana === n ? ' win' : '') + (ui.sel.includes(n) ? ' sel' : '') + (o ? ' ocu' : '') + '" data-a="num" data-n="' + n + '" aria-label="' + n + ', ' + esc(v ? v.nombre + ', ' + PAGOS[v.pago][1] : o ? 'lo está vendiendo ' + o : 'libre') + '"><b>' + n + '</b>' + (v ? '<small>' + esc(v.nombre.split(' ')[0]) + '</small><em>' + (l === 'P' ? '✓' : l) + '</em>' : o ? '<small>' + esc(o.split(' ')[0]) + '…</small>' : '') + '</button>' }).join('') || '<p class="mut" style="grid-column:1/-1">Ningún número coincide.</p>';
+  ui.sel = ui.sel.filter(n => !S.ventas[n]); const s = $('#selb');
+  s.className = ui.multi ? 'selb' : ''; s.innerHTML = ui.multi ? '<p>' + (ui.sel.length ? '<b>' + ui.sel.slice().sort().join(', ') + '</b> · ' + fmt(ui.sel.length * C().precio) : 'Toca los números libres que va a llevar.') + '</p>' + (ui.sel.length ? '<button class="btn s" data-a="venderSel">Continuar</button>' : '') + '<button class="btn g s" data-a="multi">Cancelar</button>' : '';
+}
+/* Agrupa los números por compra, para que cada comprador se despliegue. */
+function grupos() { const g = {}; Object.keys(S.ventas).sort().forEach(n => { const v = S.ventas[n], k = v.lote || n; (g[k] = g[k] || []).push(n) }); return Object.values(g) }
+const poner = (k, h) => { const b = $('#b-' + k); if (b && b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h } };
+const resumen = {
+  numeros: () => (100 - Object.keys(S.ventas).length) + ' libres', afiche: () => 'Se tacha solo con cada venta', compradores: () => plural(grupos().length, 'compra', 'compras'),
+  cobros: () => { const k = cuentas().D; return k[0] ? plural(k[0], 'número', 'números') + ' por cobrar · ' + fmt(k[1]) : 'Nadie debe' }, meta: () => { const n = 100 - Object.keys(S.ventas).length; return n ? 'Faltan ' + n : 'Rifa completa' },
+  publico: () => R().publico ? 'Encendido' : 'Apagado', ganador: () => R().ganador ? 'Ganó el ' + R().ganador : 'Sin registrar', personas: () => { const n = (R().editores || []).length + (R().lectores || []).length; return n ? plural(n, 'persona invitada', 'personas invitadas') : 'Solo ' + (dueno() ? 'tú' : R().duenoNombre || 'su dueño') },
+  actividad: () => S.hist[0] ? S.hist[0].por + ': ' + S.hist[0].txt.slice(0, 40) : 'Sin movimientos', ajustes: () => C().fecha ? fechaTxt(C().fecha) : 'Define fecha, premio y llave', respaldo: () => 'Excel y copia de seguridad'
+};
+function pintarSec(k) {
+  const b = $('#b-' + k); if (!b || !R()) return; const op = !!ui.abierto[k]; b.hidden = !op; $('[data-a=tog][data-k=' + k + ']').setAttribute('aria-expanded', op); $('#r-' + k).textContent = resumen[k](); if (op && SEC[k]) SEC[k]();
+}
+const SEC = {
+  afiche() {
+    const t = TB(), d = dueno(), a = img('afiche'), m = modoReal(t);
+    poner('afiche', '<div class="stack"><div class="pv" id="pv"><img id="af" alt="Afiche con el tablero del 00 al 99"><div class="zona" id="zona" hidden><i></i></div></div>' + (ui.mover ? '<p class="mut">Arrastra el recuadro para moverlo y la esquina para cambiar su tamaño.</p><div class="row"><button class="btn" data-a="zonaok">Guardar posición</button><button class="btn g" data-a="zonano">Cancelar</button></div>' : '<div class="row"><button class="btn" data-a="afcomp">Compartir</button><button class="btn g" data-a="afbajar">Guardar imagen</button></div>') +
+      (d && !ui.mover ? '<div class="row"><div class="btn g fb">' + (a ? 'Cambiar imagen' : 'Agregar imagen') + '<input type="file" accept="image/*" data-up="afiche" aria-label="Agregar imagen del afiche"></div>' + (a ? '<button class="btn r" data-a="quitarimg" data-k="afiche">Quitar imagen</button>' : '') + '</div>' + (a ? '<h3 class="k">Dónde va el tablero</h3><div class="seg">' + [['auto', 'Automático'], ['abajo', 'Debajo'], ['zona', 'Encima']].map(x => '<label><input type="radio" name="modo" value="' + x[0] + '"' + (t.modo === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>').join('') + '</div><p class="mut">' + (t.modo === 'auto' ? (t.zona ? 'Encontré un espacio liso en tu imagen y puse ahí el tablero.' : 'Tu imagen no tiene un espacio libre grande, así que el tablero va debajo y no tapa nada.') : m === 'zona' ? 'El tablero va sobre la imagen.' : 'El tablero va debajo de la imagen.') + '</p>' + (m === 'zona' ? '<button class="btn g" data-a="mover">Mover o cambiar tamaño</button>' : '') : '') +
+        '<h3 class="k">Icono para tachar los vendidos</h3><div class="icos">' + Object.keys(ICONOS).map(i => '<button class="ico" data-a="icono" data-v="' + i + '" aria-pressed="' + (t.icono === i) + '"><canvas width="88" height="88" data-i="' + i + '"></canvas>' + ICONOS[i][0] + '</button>').join('') + '</div><form data-f="emoji" class="row" style="align-items:end;margin-top:6px"><label class="f" for="emo" style="flex:1"><span>O usa cualquier emoji' + (t.icono === 'emoji' ? ' (en uso)' : '') + '</span><input id="emo" name="e" maxlength="12" value="' + esc(t.emoji) + '" placeholder="Pega o escribe uno"></label><button class="btn g">Usar emoji</button></form><h3 class="k">Color del tablero</h3><div class="chips" style="margin-top:0">' + Object.keys(COLORES).map(i => '<button class="chip" data-a="color" data-v="' + i + '" aria-pressed="' + (t.color === i) + '">' + COLORES[i][0] + '</button>').join('') + '</div>' : '') + '</div>');
+    document.querySelectorAll('.ico canvas:not([data-ok])').forEach(c => { c.dataset.ok = 1; icono(c.getContext('2d'), { icono: c.dataset.i }, 44, 44, 78) });
+    const sg = JSON.stringify([S.id, Object.keys(S.ventas).sort(), t, C(), R().ganador, Object.keys(S.imgs), (S.imgs.afiche || S.imgs.foto || '').length]); const im = $('#af'); if (im.dataset.sg !== sg) { im.dataset.sg = sg; if (!im.src && afUrl) im.src = afUrl; pintarAfiche() } pintarZona();
+  },
+  compradores() {
+    const g = grupos().filter(ns => !ui.q || ns.some(pasaQ));
+    poner('compradores', g.length ? (ui.q ? '<p class="mut">Filtrado por "' + esc(ui.q) + '"</p>' : '') + g.map(ns => { const v = S.ventas[ns[0]], id = v.lote || ns[0]; return '<details class="it" data-d="' + esc(id) + '"' + (ui.det[id] ? ' open' : '') + '><summary><span class="nn">' + ns.join(' ') + '</span><span class="m">' + esc(v.nombre) + '<span>' + (v.pago === 'abono' ? 'Debe ' + fmt(cuenta(ns).saldo) + ' de ' : '') + fmt(total(ns)) + '</span></span><span class="tag b-' + letra(v) + '">' + (letra(v) === 'P' ? 'Pagado' : PAGOS[v.pago][1]) + '</span>' + ic('abajo') + '</summary><div><p class="mut">' + esc([v.tel, partes(cuenta(ns)), v.comp ? 'Con comprobante' : '', v.nota, 'Vendido el ' + fechaCorta(v.fecha), v.porNombre ? 'Registró ' + v.porNombre : ''].filter(Boolean).join(' · ')) + '</p><div class="row"><button class="btn g s" data-a="num" data-n="' + ns[0] + '">Ver y cambiar</button>' + (telOk(v.tel) ? '<a class="btn wa s" target="_blank" rel="noopener" href="' + esc(wa(v.tel, msgCompra(ns))) + '">WhatsApp</a>' : '') + '</div></div></details>' }).join('') : '<p class="mut">Aún no hay compradores. Toca un número libre para registrar la primera venta.</p>');
+  },
+  cobros() {
+    const d = diasPara(C().fecha), g = grupos().filter(ns => debe(S.ventas[ns[0]]));
+    poner('cobros', (d !== null && d >= 0 && d <= 7 && g.length ? '<p class="note" style="margin-bottom:8px">' + (d === 0 ? 'El sorteo es hoy.' : d === 1 ? 'El sorteo es mañana.' : 'Faltan ' + d + ' días para el sorteo.') + ' Es buen momento para recordar los pagos.</p>' : '') + (g.length ? g.map(ns => { const v = S.ventas[ns[0]], n = ns[0]; return '<div class="lin" style="flex-wrap:wrap"><span class="nn">' + ns.join(' ') + '</span><span class="m">' + esc(v.nombre) + '<span>' + (v.pago === 'abono' ? 'Debe ' + fmt(cuenta(ns).saldo) + ' de ' + fmt(total(ns)) : fmt(total(ns))) + ' · ' + (v.recordado ? 'recordado el ' + fechaCorta(v.recordado) : 'sin recordar') + '</span></span>' + (editor() ? '<span class="row">' + (ui.recEnv[n] ? '<button class="btn s" data-a="recok" data-n="' + n + '">Sí, lo envié</button>' : telOk(v.tel) ? '<a class="btn wa s" data-a="rec" data-n="' + n + '" target="_blank" rel="noopener" href="' + esc(wa(v.tel, msgRec(ns))) + '">Recordar</a>' : '') + '<button class="btn g s" data-a="cobrar" data-n="' + n + '">Registrar pago</button></span>' : '') + '</div>' }).join('') : '<p class="mut">Nadie tiene pagos pendientes.</p>'));
+  },
+  meta() {
+    const ks = Object.values(S.ventas), n = ks.length, f = 100 - n, c = C(), d = diasPara(c.fecha); let h = '<div class="prog" style="margin-top:0"><i style="width:' + n + '%"></i></div>';
+    if (!f) h += '<p><b>¡Rifa completa!</b> Se vendieron los 100 números.</p>'; else if (d === null) h += '<p class="mut">Define la fecha del sorteo en Ajustes para saber cuántas boletas vender por día.</p>'; else if (d < 0) h += '<p class="mut">El sorteo ya pasó y quedaron ' + f + ' números libres.</p>';
+    else {
+      const dias = Math.max(1, d), hoy = ymd(new Date()), vh = ks.filter(v => ymd(new Date(v.fecha)) === hoy).length, mh = Math.max(1, Math.ceil((f + vh) / dias)), dec = x => (Math.round(x * 10) / 10).toString().replace('.', ','), t0 = Math.min(...ks.map(v => Date.parse(v.fecha) || Infinity));
+      h += '<p><span class="met">' + dec(f / dias) + '</span> boletas por día</p><p class="mut">Para vender las ' + f + ' que faltan (' + fmt(f * c.precio) + ') ' + (d ? 'en ' + plural(d, 'día', 'días') : 'hoy mismo') + '.</p><p style="margin-top:10px"><b>Hoy:</b> ' + vh + ' de ' + mh + (vh >= mh ? '. ¡Meta del día cumplida!' : '. Faltan ' + (mh - vh) + '.') + '</p>';
+      if (n && isFinite(t0)) { const r = n / Math.max(1, (Date.now() - t0) / 864e5), p = Math.min(100, Math.round(n + r * d)); h += '<p class="note' + (r >= f / dias ? ' b' : '') + '" style="margin-top:10px">Llevas un ritmo de ' + dec(r) + ' por día. ' + (r >= f / dias ? 'A ese paso completas la rifa.' : 'A ese paso llegarías a unas ' + p + ' de 100.') + '</p>' }
+    } poner('meta', h);
+  },
+  ganador() {
+    const g = R().ganador, v = g && S.ventas[g];
+    poner('ganador', g ? '<div class="lin"><span class="met">' + esc(g) + '</span><span class="m">' + (v ? '<b>' + esc(v.nombre) + '</b><span>' + esc(v.tel) + (debe(v) ? ' · aún debe el pago' : '') + '</span>' : '<b>Nadie compró este número</b>') + '</span></div><div class="row">' + (v && telOk(v.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(v.tel, msgGana(g))) + '">Avisar al ganador</a>' : '') + (dueno() ? '<button class="btn g" data-a="singana">Quitar</button>' : '') + '</div>' : dueno() ? '<form data-f="gana" class="row" style="align-items:end"><label class="f" for="gn"><span>Dos últimas cifras del resultado</span><input id="gn" name="n" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" required placeholder="00" style="max-width:110px;font-size:24px;text-align:center"></label><button class="btn">Registrar ganador</button></form>' : '<p class="mut">La persona dueña de la rifa registra el número ganador.</p>');
+  },
+  publico() {
+    const t = R().publico, d = dueno(), c = C();
+    poner('publico', '<div class="stack"><p class="mut">Una página para que tus compradores vean qué números están libres, sin iniciar sesión. Nunca muestra nombres, teléfonos ni tu llave de pago.</p>' + (t ? '<div class="row"><a class="btn wa" target="_blank" rel="noopener" href="' + esc('https://api.whatsapp.com/send?text=' + encodeURIComponent('Escoge tu número para la rifa' + (c.premio ? ' de *' + c.premio + '*' : '') + ': ' + enlacePub())) + '">Compartir por WhatsApp</a><button class="btn g" data-a="copiarpub">Copiar enlace</button></div><a class="btn g" target="_blank" rel="noopener" href="' + esc(enlacePub()) + '">Ver como comprador</a>' : '') + (d ? (t && !telOk(c.contacto) ? '<p class="note b">Escribe tu "WhatsApp para pedidos" en Ajustes y los compradores podrán pedirte los números desde esa página.</p>' : '') + '<button class="btn' + (t ? ' r' : '') + '" data-a="' + (t ? 'pubno' : 'pubsi') + '">' + (t ? 'Apagar enlace' : 'Encender enlace') + '</button>' : t ? '' : '<p class="mut">Solo la persona dueña puede encenderlo.</p>') + '</div>');
+  },
+  personas() {
+    const r = R(), fila = (c, q) => '<div class="lin"><span class="m">' + esc(c) + '<span>' + (q === 'editores' ? 'Puede vender y editar números' : 'Solo puede ver') + '</span></span>' + (dueno() ? '<button class="btn g s" data-a="cambiarol" data-c="' + esc(c) + '" data-q="' + q + '">' + (q === 'editores' ? 'Dejar solo ver' : 'Dejar editar') + '</button><button class="ib" data-a="quitarp" data-c="' + esc(c) + '" aria-label="Quitar a ' + esc(c) + '">' + ic('x') + '</button>' : '') + '</div>';
+    poner('personas', '<div><div class="lin"><span class="m">' + esc(r.duenoNombre || 'Dueño') + '<span>Dueño de la rifa</span></span></div>' + (r.editores || []).map(c => fila(c, 'editores')).join('') + (r.lectores || []).map(c => fila(c, 'lectores')).join('') + '</div>' + (dueno() ? '<form data-f="invitar" class="stack" style="margin-top:12px"><label class="f" for="inv"><span>Correo de la persona</span><input id="inv" name="correo" type="email" inputmode="email" autocapitalize="off" autocomplete="off" required></label><div class="seg" style="grid-template-columns:1fr 1fr"><label><input type="radio" name="q" value="editores" checked><span>Puede editar</span></label><label><input type="radio" name="q" value="lectores"><span>Solo ver</span></label></div><button class="btn">Dar acceso</button><p class="mut">Debe crear su cuenta con ese mismo correo y verificarlo. Solo verá esta rifa. Los ajustes, la llave de pago y las imágenes los cambias únicamente tú.</p></form><button class="btn g" data-a="enlace" style="margin-top:8px;width:100%">Copiar enlace de la app</button>' : '<button class="btn r" data-a="dejar" style="margin-top:12px;width:100%">Salir de esta rifa</button>'));
+  },
+  actividad() {
+    poner('actividad', S.hist.length ? S.hist.map(h => { const re = h.tipo === 'liberar' && h.antes && editor() && Object.keys(h.antes).every(n => !S.ventas[n]), t = h.t && h.t.toDate ? h.t.toDate() : new Date(); return '<div class="lin"><span class="m">' + esc(h.txt) + '<span>' + esc(h.por) + ' · ' + t.toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</span></span>' + (re ? '<button class="btn g s" data-a="restaurar" data-id="' + esc(h.id) + '">Restaurar</button>' : '') + '</div>' }).join('') : '<p class="mut">Aquí queda quién vendió, cambió o liberó cada número.</p>');
+  },
+  ajustes() {
+    const c = C(), d = dueno(), b = $('#b-ajustes'); if (b.dataset.sucio && b.contains(document.activeElement)) return;
+    if (!d) return poner('ajustes', '<p class="mut">Solo ' + esc(R().duenoNombre || 'la persona dueña') + ' puede cambiar los ajustes.</p>');
+    const f = (n, t, x) => '<label class="f" for="a-' + n + '"><span>' + t + '</span><input id="a-' + n + '" name="' + n + '" value="' + esc(c[n]) + '" ' + (x || 'maxlength="80"') + '></label>', q = img('qr'), p = img('foto');
+    poner('ajustes', '<form data-f="ajustes" class="stack">' + f('nombre', 'Nombre de la rifa', 'maxlength="60" required') + f('premio', 'Premio', 'maxlength="120"') + f('loteria', 'Lotería con la que juega', 'maxlength="60" placeholder="Ej: Lotería del Tolima"') + f('fecha', 'Fecha del sorteo', 'type="date"') + f('precio', 'Valor de la boleta (COP)', 'type="number" min="0" step="1" inputmode="numeric" required') + f('organiza', 'Quién organiza (sale en el afiche)') + f('llave', 'Llave de pago (Nequi, Bre-B…)') + f('contacto', 'WhatsApp para pedidos (se ve en el enlace para compradores)', 'type="tel" inputmode="tel" maxlength="20"') + '<label class="chk"><input type="checkbox" name="emojis"' + (c.emojis !== false ? ' checked' : '') + '> Usar emojis en los mensajes</label><p class="mut">Si cambias el valor, las boletas ya vendidas conservan el precio con el que se vendieron.</p><button class="btn">Guardar ajustes</button></form><h3 class="k">Foto del premio</h3>' + (p ? '<img class="mini" alt="Foto del premio" src="' + p + '">' : '') + '<div class="row" style="margin-top:8px"><div class="btn g fb">' + (p ? 'Cambiar foto' : 'Subir foto') + '<input type="file" accept="image/*" data-up="foto" aria-label="Subir foto del premio"></div>' + (p ? '<button class="btn r" data-a="quitarimg" data-k="foto">Quitar</button>' : '') + '</div><h3 class="k">QR de pago</h3>' + (q ? '<img class="mini" alt="QR de pago" src="' + q + '">' : '') + '<div class="row" style="margin-top:8px"><div class="btn g fb">' + (q ? 'Cambiar QR' : 'Subir QR') + '<input type="file" accept="image/*" data-up="qr" aria-label="Subir QR de pago"></div>' + (q ? '<button class="btn r" data-a="quitarimg" data-k="qr">Quitar</button>' : '') + '</div><button class="btn r" data-a="borrar" style="margin-top:22px;width:100%">Eliminar esta rifa</button>');
+  },
+  respaldo() { poner('respaldo', '<div class="stack"><div class="row"><button class="btn g" data-a="csv">Descargar para Excel</button><button class="btn g" data-a="json">Descargar respaldo</button></div>' + (editor() ? '<button class="btn g" data-a="importar">Importar lista de ventas</button>' : '') + '<p class="mut">Estos archivos llevan nombres y teléfonos de tus compradores: guárdalos en privado. No incluyen las fotos de comprobantes.</p></div>') }
+};
+const pasaQ = n => (n + ' ' + S.ventas[n].nombre + ' ' + S.ventas[n].tel).toLowerCase().includes(ui.q);
+const enlacePub = () => location.origin + location.pathname + '#ver-' + R().publico;
+
+/* ---------- Página pública para compradores (sin sesión) ---------- */
+let pubD = null, pubSel = [];
+function verPublica(tok) {
+  soloVer = true; cargando('Cargando la rifa…'); let vio = false; const t = setTimeout(() => { if (!vio) cargando('No hay conexión. Revisa tu internet y vuelve a abrir el enlace.') }, 15000);
+  pRef(tok).onSnapshot(s => { if (!s.exists && s.metadata && s.metadata.fromCache) return; vio = true; clearTimeout(t); pubD = s.exists ? s.data() : null; pintarPublica() }, () => { vio = true; clearTimeout(t); pubD = null; pintarPublica() });
+}
+function pintarPublica() {
+  if (!pubD) { app.innerHTML = '<div class="ent"><div class="bol stack"><h2>Este enlace ya no está activo</h2><p>Pídele a quien organiza la rifa un enlace nuevo.</p></div></div>'; return }
+  const c = Object.assign({}, CFG0, pubD.cfg), v = new Set(pubD.vendidos || []), d = diasPara(c.fecha), lib = 100 - v.size, m = pubD.marca || {}, cv = document.createElement('canvas'), quit = pubSel.filter(n => v.has(n)), cerrada = d !== null && d < 0 || !!pubD.ganador, pide = telOk(c.contacto) && !cerrada;
+  if (quit.length) { pubSel = pubSel.filter(n => !v.has(n)); toast('El ' + quit.join(', ') + ' se acaba de vender') } cv.width = cv.height = 96; icono(cv.getContext('2d'), m, 48, 48, 88); const ico = cv.toDataURL(); document.title = c.nombre + ' · Escoge tu número';
+  app.innerHTML = '<div class="bar"><div class="w"><h1>' + esc(c.nombre) + '</h1>' + btnTema + '</div></div><header class="res"><div class="w">' + (c.premio ? '<p class="disp" style="font-size:27px">' + esc(c.premio) + '</p>' : '') + '<p class="sub">' + esc([c.loteria, c.fecha ? fechaTxt(c.fecha) : 'Fecha por confirmar', fmt(c.precio) + ' la boleta', c.organiza ? 'Organiza ' + c.organiza : ''].filter(Boolean).join(' · ')) + '</p><div class="big"><div class="d" style="text-align:left"><b>' + lib + '</b><br>' + (lib === 1 ? 'número libre' : 'números libres') + '</div>' + (d !== null && d >= 0 && !pubD.ganador ? '<div class="d"><strong>' + (d === 0 ? 'Hoy' : plural(d, 'día', 'días')) + '</strong>' + (d === 0 ? 'es el sorteo' : 'para el sorteo') + '</div>' : '') + '</div></div></header><main class="w stack" style="padding-block:16px 110px">' +
+    (/^\d\d$/.test(pubD.ganador || '') ? '<p class="note b">Número ganador: <b>' + esc(pubD.ganador) + '</b></p>' : '') + (IMG_OK.test(pubD.foto || '') ? '<img src="' + pubD.foto + '" alt="Foto del premio" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:var(--soft)">' : '') + '<h2 style="font-size:24px">' + (!lib ? '¡Todo vendido!' : cerrada ? 'Esta rifa ya se jugó' : 'Escoge tu número') + '</h2><p class="mut">' + (pide && lib ? 'Toca los que quieras y pídelos por WhatsApp. Quedan apartados cuando quien vende te confirme.' : 'Los números con dibujo ya están vendidos.') + '</p><div class="grid">' + TODOS.map(n => v.has(n) ? '<div class="c vp" role="img" aria-label="' + n + ', vendido"><b>' + n + '</b><img src="' + ico + '" alt=""></div>' : '<button class="c' + (pubSel.includes(n) ? ' sel' : '') + '" data-a="pubnum" data-n="' + n + '" aria-pressed="' + pubSel.includes(n) + '"' + (pide ? '' : ' disabled') + '><b>' + n + '</b></button>').join('') + '</div></main>' +
+    (pubSel.length && pide ? '<div class="selb"><p><b>' + pubSel.slice().sort().join(', ') + '</b> · ' + fmt(pubSel.length * c.precio) + '</p><a class="btn wa s" target="_blank" rel="noopener" href="' + esc(wa(c.contacto, 'Hola, quiero ' + (pubSel.length > 1 ? 'los números *' : 'el número *') + pubSel.slice().sort().join(', ') + '* de la rifa ' + c.nombre + '. Total: ' + fmt(pubSel.length * c.precio) + '. ¿Están disponibles?')) + '">Pedir por WhatsApp</a></div>' : ''); tema();
+}
+
+/* ---------- 7 · Hojas (ventanas) ---------- */
+let hojaRef = {};
+function abrirHoja(tit, cuerpo, ref) { hojaRef = ref || {}; hoja.innerHTML = '<div class="sh"><div class="shh"><h2 id="ht">' + tit + '</h2><button class="ib" data-a="cerrar" aria-label="Cerrar">' + ic('x') + '</button></div>' + cuerpo + '</div>'; if (!hoja.open) hoja.showModal(); hoja.scrollTop = 0 }
+hoja.addEventListener('close', () => { if (hoja.open) return; /* ya se abrió otra */ hojaRef = {}; hoja.innerHTML = ''; if (presencia.ref) presencia.tomar([]) });
+hoja.addEventListener('click', e => { if (e.target === hoja) hoja.close() });
+function confirmar(tit, txt, boton, fn) { abrirHoja(esc(tit), '<p>' + txt + '</p><p class="err" role="alert"></p><div class="row"><button class="btn g" data-a="cerrar">Cancelar</button><button class="btn r" data-a="si">' + esc(boton) + '</button></div>', { si: fn }) }
+
+const montos = (t, e) => '<div class="dos"><label class="f" for="pt"><span>Por transferencia</span><input id="pt" name="pt" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + (t || '') + '"></label><label class="f" for="pe"><span>En efectivo</span><input id="pe" name="pe" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + (e || '') + '"></label></div>';
+function campoPago(v, c) {
+  const op = ['transferencia', 'efectivo', 'mixto', 'abono', 'debe'].concat(v.pago === 'pagado' ? 'pagado' : []);
+  return '<fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:600;padding:0 0 4px">Forma de pago</legend><div class="seg p p5">' + op.map(p => '<label><input type="radio" class="' + PAGOS[p][0] + '" name="pago" value="' + p + '" required' + (v.pago === p ? ' checked' : '') + '><span>' + PAGOS[p][1] + '</span></label>').join('') + '</div><div id="mon" class="stack" style="margin-top:10px" hidden>' + montos(c && c.tra, c && c.efe) + '<p class="mut" id="falta" role="status"></p></div></fieldset>';
+}
+/* Mixto: al escribir un monto se completa el otro. Abono: muestra cuánto queda debiendo. */
+function pagoVivo(f, de) {
+  if (!f || !$('#mon')) return; const p = (f.querySelector('[name=pago]:checked') || {}).value, m = $('#mon'), t = $('#pt'), e = $('#pe'), tot = hojaRef.tot; m.hidden = p !== 'mixto' && p !== 'abono'; if (m.hidden) return;
+  if (p === 'mixto' && (de === t || de === e)) { const o = de === t ? e : t; o.value = de.value === '' ? '' : Math.max(0, tot - pesos(de.value)) }
+  const s = pesos(t.value) + pesos(e.value), r = tot - s; $('#falta').innerHTML = 'Total ' + fmt(tot) + '. ' + (r < 0 ? '<b>Se pasa por ' + fmt(-r) + '.</b>' : r ? 'Queda debiendo <b>' + fmt(r) + '</b>.' : 'Pago completo.');
+}
+function leerPago(d, tot) {
+  const p = d.get('pago'), t = pesos(d.get('pt')), e = pesos(d.get('pe')); if (!PAGOS[p]) return { err: 'Escoge la forma de pago.' }; if (p === 'pagado') return { sin: true };
+  if (p === 'mixto') { if (!t || !e) return { err: 'En un pago mixto escribe cuánto fue por transferencia y cuánto en efectivo.' }; if (t + e !== tot) return { err: 'Transferencia y efectivo deben sumar ' + fmt(tot) + '. Si pagó menos, escoge Abono.' } }
+  if (p === 'abono') { if (!(t + e)) return { err: 'Escribe cuánto abonó.' }; if (t + e > tot) return { err: 'El abono no puede pasar de ' + fmt(tot) + '.' } }
+  return p === 'transferencia' ? { t: tot, e: 0 } : p === 'efectivo' ? { t: 0, e: tot } : p === 'debe' ? { t: 0, e: 0 } : { t, e };
+}
+const botonComp = (n, v) => v.comp ? '<button class="btn g" data-a="vercomp" data-n="' + n + '">Ver comprobante</button>' : editor() ? '<div class="btn g fb">Agregar comprobante<input type="file" accept="image/*" data-up="comprobante" data-n="' + n + '" aria-label="Agregar foto del comprobante"></div>' : '';
+function hojaPago(n) {
+  const ns = lote(n), v = S.ventas[n], c = cuenta(ns), clas = v.pago === 'pagado';
+  abrirHoja(clas ? '¿Cómo pagó ' + esc(v.nombre) + '?' : 'Pago de ' + esc(v.nombre), '<p>' + ns.join(', ') + ' · ' + (clas ? 'total' : 'debe') + ' <b>' + fmt(clas ? c.tot : c.saldo) + '</b>' + (c.tra + c.efe ? ' <span class="mut">(ya pagó ' + partes(c) + ')</span>' : '') + '</p><div class="row"><button class="btn" data-a="pagotodo" data-v="t">Todo por transferencia</button><button class="btn" data-a="pagotodo" data-v="e">Todo en efectivo</button></div><h3 class="k">' + (clas ? 'O una parte de cada una' : 'O un abono, o una parte de cada una') + '</h3><form data-f="pago" class="stack">' + montos() + '<button class="btn g">Guardar estos montos</button></form><p class="err" role="alert"></p>', { ns, clas, debe: clas ? c.tot : c.saldo, vers: Object.fromEntries(ns.map(k => [k, S.ventas[k].v])) });
+}
+async function aplicarPago(b, t, e) {
+  const r = hojaRef; if (!enLinea()) return; if (!(t + e)) return errEn(hoja, 'Escribe cuánto pagó.'); if (t + e > r.debe) return errEn(hoja, 'No puede pasar de ' + fmt(r.debe) + '.'); if (r.clas && t + e < r.debe) return errEn(hoja, 'Los dos montos deben sumar ' + fmt(r.debe) + '.');
+  const v = S.ventas[r.ns[0]], txt = (r.clas ? 'Aclaró el pago de ' : 'Recibió de ') + v.nombre + ' (' + r.ns.join(', ') + '): ' + partes({ tra: t, efe: e });
+  if (await guardar(b, () => cambiar(r.ns, r.vers, a => { const s = sumar(r.ns.map(n => a[n])); return repartir(Object.fromEntries(r.ns.map(n => [n, valor(a[n])])), s.tra + t, s.efe + e) }, txt), t + e < r.debe ? 'Abono guardado. Debe ' + fmt(r.debe - t - e) : 'Pago guardado', hoja)) { delete ui.recEnv[r.ns[0]]; hoja.close() }
+}
+async function verComp(n) {
+  const v = S.ventas[n]; if (!v || !v.comp) return; abrirHoja('Comprobante de ' + esc(v.nombre), '<div id="cimg" class="mut">Cargando…</div>' + (editor() ? '<p class="err" role="alert"></p><div class="row"><div class="btn g fb">Cambiar foto<input type="file" accept="image/*" data-up="comprobante" data-n="' + n + '" aria-label="Cambiar foto del comprobante"></div><button class="btn r" data-a="quitarcomp" data-n="' + n + '">Quitar</button></div>' : ''));
+  try { const d = await espera(cRef(v.comp).get(), 15000), u = d.exists && d.data().data, c = $('#cimg'); if (c) c.innerHTML = IMG_OK.test(u || '') ? '<img src="' + u + '" alt="Comprobante de pago" style="width:100%;border-radius:10px">' : 'No se encontró la foto.' } catch (e) { const c = $('#cimg'); if (c) c.textContent = errTxt(e) }
+}
+async function subirComp(n, f) {
+  const enLista = hojaRef.listo, ns = lote(n), v = S.ventas[n]; if (!v) return; const u = await comprimir(f, 1100, 260000), id = v.comp || Math.random().toString(36).slice(2) + Date.now().toString(36);
+  await cambiar(ns, Object.fromEntries(ns.map(k => [k, S.ventas[k].v])), { comp: id }, 'Guardó el comprobante de ' + v.nombre + ' (' + ns.join(', ') + ')', tx => tx.set(cRef(id), { data: u, uid: usuario.uid }));
+  toast('Comprobante guardado'); if (enLista) hoja.close(); else { const s = S.ventas[n]; if (s && !s.comp) { S.ventas = Object.assign({}, S.ventas); ns.forEach(k => S.ventas[k] = Object.assign({}, S.ventas[k], { comp: id, v: S.ventas[k].v + 1 })) } verComp(n) }
+}
+
+function hojaVenta(ns, ant) {
+  const v = ant ? S.ventas[ns[0]] : {}, tot = ant ? total(ns) : ns.length * C().precio;
+  if (!ant) presencia.tomar(ns);
+  const vers = {}; if (ant) ns.forEach(n => vers[n] = S.ventas[n].v);
+  abrirHoja((ns.length > 1 ? 'Números ' : 'Número ') + ns.join(', '), '<p class="mut">' + (ns.length > 1 ? ns.length + ' boletas · total ' : 'Boleta de ') + fmt(tot) + '</p><p class="note" id="aviso" hidden></p><form data-f="venta" class="stack"><label class="f" for="vn"><span>Nombre del comprador</span><input id="vn" name="nombre" required maxlength="80" autocomplete="off" value="' + esc(v.nombre) + '"></label><label class="f" for="vt"><span>WhatsApp (opcional)</span><input id="vt" name="tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="300 123 4567" value="' + esc(v.tel) + '"></label>' + campoPago(ant ? v : {}, ant ? cuenta(ns) : null) + '<label class="f" for="vo"><span>Nota (opcional)</span><input id="vo" name="nota" maxlength="300" autocomplete="off" value="' + esc(v.nota) + '"></label><p class="err" role="alert"></p><button class="btn">' + (ant ? 'Guardar cambios' : 'Guardar venta') + '</button></form>',
+    {
+      nums: ns, ant: !!ant, vers, tot, ventas() {
+        const a = $('#aviso'), b = $('form[data-f=venta] .btn'); if (!a || hojaRef.ocup) return; let t = '', bloq = false;
+        if (ant) { if (ns.some(n => !S.ventas[n] || S.ventas[n].v !== vers[n])) { t = 'Otra persona acaba de cambiar esta venta. Cierra y vuelve a abrirla para ver el dato nuevo.'; bloq = true } }
+        else { const o = ns.filter(n => S.ventas[n]); if (o.length) { t = 'El ' + o.join(', ') + ' se acaba de vender a ' + S.ventas[o[0]].nombre + '. Escoge otro número.'; bloq = true } else { const q = ns.map(n => presencia.quien(n)).find(Boolean); if (q) t = q + ' también tiene abierto este número. Queda para quien guarde primero.' } }
+        a.textContent = t; a.hidden = !t; b.disabled = bloq;
+      }
+    }); pagoVivo($('form[data-f=venta]')); hojaRef.ventas(); if (!ant) $('#vn').focus();
+}
+function hojaVer(n) {
+  const pinta = () => {
+    const v = S.ventas[n]; if (!v) { if (hojaRef.tipo === 'ver') { hoja.close(); toast('El ' + n + ' quedó libre') } return } const ns = lote(n), ed = editor(), firmaH = JSON.stringify([ns, v]); if (hojaRef.f === firmaH) return;
+    abrirHoja(esc(v.nombre), '<div class="row" style="align-items:center"><span class="nn" style="font-size:28px;max-width:100%">' + ns.join(' ') + '</span><span class="tag b-' + letra(v) + '">' + PAGOS[v.pago][1] + '</span><b>' + fmt(total(ns)) + '</b></div>' + (v.pago === 'mixto' || v.pago === 'abono' ? '<p>Pagó ' + partes(cuenta(ns)) + (debe(v) ? '. Debe <b>' + fmt(cuenta(ns).saldo) + '</b>' : '') + '.</p>' : '') + '<p class="mut">' + esc([v.tel, v.nota, 'Vendido el ' + fechaCorta(v.fecha), v.porNombre ? 'Último cambio: ' + v.porNombre : ''].filter(Boolean).join(' · ')) + '</p>' +
+      (ed && v.pago === 'pagado' ? '<button class="btn" data-a="cobrar" data-n="' + n + '">Indicar cómo pagó</button>' : ed && debe(v) ? '<button class="btn" data-a="cobrar" data-n="' + n + '">Registrar pago</button>' : '') + (v.pago === 'debe' && !v.comp ? '' : botonComp(n, v)) +
+      (telOk(v.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(v.tel, msgCompra(ns))) + '">Enviar confirmación por WhatsApp</a>' + (debe(v) ? '<a class="btn wa" data-a="rec" data-n="' + n + '" target="_blank" rel="noopener" href="' + esc(wa(v.tel, msgRec(ns))) + '">Enviar recordatorio de pago</a>' : '') : '') +
+      (ed ? '<div class="row"><button class="btn g" data-a="editar" data-n="' + n + '">Editar datos</button><button class="btn r" data-a="liberar" data-n="' + n + '">Liberar</button></div>' : ''), { tipo: 'ver', n, f: firmaH, ventas: pinta });
+  }; pinta();
+}
+function hojaListo(ns) {
+  const v = S.ventas[ns[0]]; if (!v) return; const m = msgCompra(ns), q = debe(v) && img('qr'), hay = img('foto') || q;
+  abrirHoja(ns.length > 1 ? 'Números ' + ns.join(', ') + ' guardados' : 'Número ' + ns[0] + ' guardado', '<div class="pre">' + esc(m) + '</div>' + (telOk(v.tel) ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(wa(v.tel, m)) + '">Enviar por WhatsApp</a>' : '<p class="mut">Sin WhatsApp registrado: puedes copiar el mensaje.</p>') + '' + (cuenta(ns).tra && !v.comp ? botonComp(ns[0], v) : '') + '<div class="row">' + (hay ? '<button class="btn g" data-a="fotos" data-n="' + ns[0] + '">Compartir foto' + (q ? ' y QR' : '') + '</button>' : '') + '<button class="btn g" data-a="copiarmsg">Copiar mensaje</button><button class="btn g" data-a="cerrar">Listo</button></div>', { msg: m, listo: true });
+}
+function hojaConn() {
+  const p = () => { const v = S.id ? presencia.vivos() : []; abrirHoja({ ok: 'Conectado', off: 'Sin conexión', error: 'Hay un problema', conectando: 'Conectando…' }[conn.s], '<p>' + esc(conn.msg) + '</p>' + (conn.ult ? '<p class="mut">Última sincronización: ' + new Date(conn.ult).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) + '</p>' : '') + (conn.s === 'off' ? '<p>Puedes consultar lo que ya estaba cargado. Para vender o cambiar pagos necesitas internet, así nadie vende el mismo número dos veces.</p>' : '') + (S.id ? '<h3 class="k">En esta rifa ahora</h3><p>' + esc(['Tú'].concat(v.map(x => x.nombre + ((x.nums || []).length ? ' (con el ' + x.nums.join(', ') + ')' : ''))).join(', ')) + '</p>' : '') + (conn.s === 'error' && S.sinPermiso ? '<button class="btn g" data-a="reglas">Copiar reglas de seguridad</button>' : ''), { tipo: 'conn', pintar: p }) }; p();
+}
+function hojaCuenta() { abrirHoja(esc(miNombre()), '<p class="mut">' + esc(usuario.email) + (usuario.emailVerified ? ' · verificado' : ' · sin verificar') + '</p>' + avisoCorreo() + '<form data-f="nombre" class="row" style="align-items:end"><label class="f" for="mn" style="flex:1"><span>Tu nombre (lo ven quienes comparten rifa contigo)</span><input id="mn" name="n" required maxlength="40" value="' + esc(miNombre()) + '"></label><button class="btn g">Guardar</button></form><p class="err" role="alert"></p><button class="btn g" data-a="claveCorreo">Cambiar contraseña por correo</button><button class="btn g" data-a="enlace">Copiar enlace de la app</button>' + (cfgFija ? '' : '<button class="btn g" data-a="lista">Descargar app lista para publicar</button>') + '<button class="btn r" data-a="salir">Cerrar sesión</button><button class="lnk" data-a="eliminarme">Eliminar mi cuenta y mis datos</button>') }
+function hojaNueva() {
+  const m = Object.keys(S.rifas).filter(i => rol(S.rifas[i]) === 'dueno');
+  abrirHoja('Crear rifa', '<form data-f="nueva" class="stack">' + (m.length ? '<label class="f" for="nb"><span>Empezar desde</span><select id="nb" name="base"><option value="">En blanco</option>' + m.map(i => '<option value="' + esc(i) + '">Copiar ajustes de ' + esc(S.rifas[i].cfg.nombre) + '</option>').join('') + '</select></label>' : '') + '<label class="f" for="nn"><span>Nombre de la rifa</span><input id="nn" name="nombre" required maxlength="60"></label><label class="f" for="np"><span>Premio</span><input id="np" name="premio" maxlength="120"></label><label class="f" for="nf"><span>Fecha del sorteo</span><input id="nf" name="fecha" type="date"></label><label class="f" for="nv"><span>Valor de la boleta (COP)</span><input id="nv" name="precio" type="number" min="0" step="1" inputmode="numeric" required value="5000"></label><p class="err" role="alert"></p><button class="btn">Crear rifa</button></form>');
+}
+
+/* ---------- Listas y respaldo ---------- */
+function csv() { const q = s => { s = String(s == null ? '' : s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }; return '\ufeff' + ['Número;Nombre;Teléfono;Pago;Nota;Fecha;Compra;Valor;Transferencia;Efectivo;Saldo;Comprobante'].concat(Object.keys(S.ventas).sort().map(n => { const v = S.ventas[n]; return ['"' + n + '"', q(v.nombre), q(v.tel), q(PAGOS[v.pago][1]), q(v.nota), q(v.fecha), q(v.lote), valor(v), recibido(v)[0], recibido(v)[1], sumar([v]).saldo, v.comp ? 'Sí' : 'No'].join(';') })).join('\r\n') }
+function leerCsv(t) {
+  t = String(t).replace(/^\ufeff/, '').replace(/\r/g, ''); const l0 = t.split('\n')[0] || '', sep = l0.includes(';') ? ';' : l0.includes('\t') ? '\t' : ',', filas = []; let f = [], x = '', q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { x += '"'; i++ } else q = false } else x += c } else if (c === '"') q = true; else if (c === sep) { f.push(x); x = '' } else if (c === '\n') { f.push(x); filas.push(f); f = []; x = '' } else x += c }
+  if (x || f.length) { f.push(x); filas.push(f) } return filas.filter(r => r.some(y => y.trim()));
+}
+function planLista(t) {
+  const p = { add: {}, ya: [], mal: 0 }, g = {};
+  leerCsv(t).forEach((r, i) => {
+    const y = k => String(r[k] || '').trim().replace(/^'/, ''), n = y(0), pg = y(3).toLowerCase(); if (!/^\d{1,2}$/.test(n)) { if (!(i === 0 && /n[uú]mero/i.test(n))) p.mal++; return } if (!y(1)) { p.mal++; return } const N = pad(+n); if (S.ventas[N]) { p.ya.push(N); return }
+    p.add[N] = ventaLimpia({ nombre: y(1), tel: y(2), nota: y(4), fecha: y(5), lote: y(6), valor: y(7), tra: y(8), efe: y(9), pago: /^mix/.test(pg) ? 'mixto' : /^abon/.test(pg) ? 'abono' : /^trans|nequi|bre/.test(pg) ? 'transferencia' : /^efec/.test(pg) ? 'efectivo' : /^(s[ií]|pagado|true|1)/.test(pg) ? 'pagado' : 'debe' }, C().precio);
+    if (!y(6)) { const k = y(1) + '|' + y(2) + '|' + y(5); if (y(5)) (g[k] = g[k] || []).push(N) }
+  }); Object.values(g).forEach(a => { if (a.length > 1) a.forEach(n => p.add[n].lote = a[0] + '-lista-' + Date.now()) }); cuadrar(p.add); return p;
+}
+async function importarRespaldo(file) {
+  let j; try { j = JSON.parse(await file.text()) } catch (e) { return toast('Ese archivo no es un respaldo válido') } if (!j || j.app !== 'rifa-00-99' || !j.cfg) return toast('Ese archivo no es un respaldo de esta app');
+  const cfg = {}; Object.keys(CFG0).forEach(k => cfg[k] = k === 'emojis' ? j.cfg[k] !== false : k === 'precio' ? Math.max(0, Number(j.cfg[k]) || 0) : String(j.cfg[k] == null ? '' : j.cfg[k]).slice(0, 120)); if (!/^\d{4}-\d\d-\d\d$/.test(cfg.fecha)) cfg.fecha = '';
+  const t = Object.assign({}, TAB0), jt = j.tablero || {}; if (['auto', 'abajo', 'zona'].includes(jt.modo)) t.modo = jt.modo; if (ICONOS[jt.icono] || jt.icono === 'emoji') t.icono = jt.icono; if (COLORES[jt.color]) t.color = jt.color; t.emoji = String(jt.emoji || '').slice(0, 12); if (jt.zona && ['x', 'y', 'w', 'h'].every(k => jt.zona[k] >= 0 && jt.zona[k] <= 1)) t.zona = { x: jt.zona.x, y: jt.zona.y, w: jt.zona.w, h: jt.zona.h };
+  const v = {}; Object.keys(j.ventas || {}).forEach(n => { if (/^\d\d$/.test(n)) v[n] = ventaLimpia(j.ventas[n], cfg.precio) }); cuadrar(v); const g = /^\d\d$/.test(j.ganador) ? j.ganador : null;
+  confirmar('Importar "' + cfg.nombre + '"', 'Se creará una rifa nueva en tu cuenta con <b>' + plural(Object.keys(v).length, 'número vendido', 'números vendidos') + '</b>. Las rifas que ya tienes no cambian.', 'Importar', async () => { const id = await crearRifa({ cfg, tablero: t, ganador: g }, v, j.imgs); hoja.close(); location.hash = 'rifa-' + id; toast('Rifa importada') });
+  const b = $('[data-a=si]'); b.classList.remove('r');
+}
+
+/* ---------- 8 · Acciones ---------- */
+const errEn = (f, t) => { const e = f && $('.err', f); if (e) e.textContent = t; else if (t) toast(t) };
+/* Ejecuta algo que guarda: bloquea el botón, muestra el error y evita doble toque. */
+async function guardar(b, fn, ok, donde) { if (b && b.disabled) return; if (b) b.disabled = true; errEn(donde, ''); try { await fn(); if (ok) toast(ok); return true } catch (e) { errEn(donde, errTxt(e)); return false } finally { if (b && b.isConnected) b.disabled = false } }
+const soloDueno = p => espera(rRef().update(p), 15000);
+const guardaTab = p => { if (enLinea()) soloDueno({ tablero: Object.assign(TB(), p) }).catch(e => toast(errTxt(e))) };
+const compartir = async (blobs, txt) => { const fs = blobs.map((b, i) => new File([b], i ? 'qr-pago.jpg' : 'rifa.jpg', { type: b.type })); if (!navigator.canShare || !navigator.canShare({ files: fs })) return toast('Este navegador no permite compartir. Usa Guardar imagen.'); try { await navigator.share(Object.assign({ files: fs }, txt ? { text: txt } : {})) } catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir. Usa Guardar imagen.') } };
+const verificar = () => usuario.sendEmailVerification();
+function appLista() {
+  const t = $('#cfgtxt'), c = (t && leerConfig(t.value)) || cfgFb; if (!c) { const f = $('form[data-f=config]'); return errEn(f, 'Primero pega tu firebaseConfig: no encuentro apiKey y projectId.') }
+  const k = FUENTE.cloneNode(true); k.removeAttribute('data-theme'); $('#firebase-config', k).textContent = JSON.stringify(c, null, 2).replace(/</g, '\\u003c'); bajar(new Blob(['<!DOCTYPE html>\n' + k.outerHTML], { type: 'text/html' }), 'index.html'); toast('Descargando index.html');
+}
+const ACC = {
+  tema: () => tema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'), conn: hojaConn, cuenta: hojaCuenta, cerrar: () => hoja.close(), lista: appLista, reglas: () => copiar($('#reglas').textContent.trim(), 'Reglas copiadas'),
+  verclave(t) { const i = $('#' + t.dataset.i), v = i.type === 'password'; i.type = v ? 'text' : 'password'; t.textContent = v ? 'Ocultar' : 'Mostrar' },
+  modoent(t) { const c = $('#ecor').value; ls.set('rifa-correo', c); modoEnt = t.dataset.v; pantallaEntrar() },
+  olvido(t) { const f = t.closest('form'), c = $('#ecor').value.trim(); if (!c) return errEn(f, 'Escribe tu correo y vuelve a tocar.'); guardar(t, () => auth.sendPasswordResetEmail(c).catch(e => { if (e.code !== 'auth/user-not-found') throw e }), 'Si ese correo tiene cuenta, te llegará un mensaje para cambiar la contraseña.', f) },
+  claveCorreo: t => guardar(t, () => auth.sendPasswordResetEmail(usuario.email), 'Te enviamos un correo para cambiarla.'),
+  reenviar: t => guardar(t, verificar, 'Correo enviado. Mira también en spam.'),
+  yaverifique: t => guardar(t, async () => { await usuario.reload(); usuario = auth.currentUser; if (!usuario.emailVerified) throw { txt: 'Todavía no aparece verificado. Abre el enlace del correo y vuelve a tocar.' }; await usuario.getIdToken(true); if (hoja.open) hoja.close(); escucharRifas(); toast('Correo verificado') }),
+  async salir(t) { t.disabled = true; const r = presencia.ref; clearInterval(presencia.t); try { if (r) await espera(r.delete(), 2500) } catch (e) { } presencia.ref = null; cerrar('rifa'); cerrar('app'); try { await auth.signOut(); await espera(db.terminate(), 3000); await espera(db.clearPersistence(), 3000) } catch (e) { } history.replaceState(null, '', location.pathname + location.search); location.reload() },
+  abrir: t => { location.hash = 'rifa-' + t.dataset.id }, lista0: irLista, nueva: hojaNueva, enlace: () => copiar(location.origin + location.pathname, 'Enlace copiado'),
+  tog(t) { const k = t.dataset.k; ui.abierto[k] = ui.abierto[k] ? 0 : 1; ls.set('rifa-abierto', JSON.stringify(ui.abierto)); if (k === 'numeros') pintarGrid(); pintarSec(k) },
+  todas(t) { Object.keys(SECS).forEach(k => ui.abierto[k] = t.dataset.v ? 1 : 0); ls.set('rifa-abierto', JSON.stringify(ui.abierto)); pintar() },
+  filtro(t) { const v = t.dataset.v, arriba = t.closest('.res'); ui.filtro = arriba && ui.filtro === v ? 'todos' : v; if (arriba && ui.filtro !== 'todos') { ui.abierto.numeros = 1; pintar(); setTimeout(() => $('#s-numeros').scrollIntoView({ block: 'start' }), 60) } else { pintarRes(); pintarGrid() } },
+  cp() { ui.cp = !ui.cp; ls.set('rifa-cp', ui.cp ? '1' : '0'); pintarGrid() }, multi() { ui.multi = !ui.multi; ui.sel = []; presencia.tomar([]); pintarGrid() },
+  num(t) {
+    const n = t.dataset.n; if (S.ventas[n]) return hojaVer(n); if (!editor()) return toast('El ' + n + ' está libre. Solo tienes permiso para ver.'); const o = presencia.quien(n); if (o && !ui.sel.includes(n)) return toast(o + ' está vendiendo el ' + n + ' en este momento.');
+    if (ui.multi) { ui.sel = ui.sel.includes(n) ? ui.sel.filter(x => x !== n) : ui.sel.concat(n); presencia.tomar(ui.sel.slice().sort()); return pintarGrid() } if (enLinea()) hojaVenta([n])
+  },
+  venderSel() { if (ui.sel.length && enLinea()) hojaVenta(ui.sel.slice().sort()) },
+  editar(t) { if (enLinea()) hojaVenta(lote(t.dataset.n), true) },
+  liberar(t) { const n = t.dataset.n, ns = lote(n), v = S.ventas[n]; abrirHoja('Liberar números', '<p>' + (ns.length > 1 ? esc(v.nombre) + ' compró ' + ns.join(', ') + '. Escoge qué liberar.' : 'El ' + n + ' de ' + esc(v.nombre) + ' quedará disponible otra vez.') + ' Podrás restaurarlo desde Actividad mientras nadie más lo compre.</p><p class="err" role="alert"></p><div class="row"><button class="btn r" data-a="liberarok" data-n="' + n + '">Liberar solo el ' + n + '</button>' + (ns.length > 1 ? '<button class="btn r" data-a="liberarok" data-n="' + ns.join(',') + '">Liberar los ' + ns.length + '</button>' : '') + '<button class="btn g" data-a="cerrar">Cancelar</button></div>') },
+  liberarok(t) { if (enLinea()) guardar(t, async () => { const s = await liberar(t.dataset.n.split(',')); if (s) abrirHoja('Quedó libre', '<p>Había pagado <b>' + fmt(s) + '</b> que ya no corresponde a ningún número suyo. Acuerda con esa persona la devolución.</p><button class="btn" data-a="cerrar">Entendido</button>'); else { hoja.close(); toast('Listo, quedó libre') } }, '', hoja) },
+  restaurar(t) { const h = S.hist.find(x => x.id === t.dataset.id); if (h && enLinea()) { const m = {}; Object.keys(h.antes).forEach(n => m[n] = ventaLimpia(h.antes[n], C().precio)); cuadrar(m); guardar(t, () => vender(m, 'restaurar'), 'Venta restaurada') } },
+  cobrar: t => hojaPago(t.dataset.n), pagotodo: t => aplicarPago(t, t.dataset.v === 't' ? hojaRef.debe : 0, t.dataset.v === 'e' ? hojaRef.debe : 0), vercomp: t => verComp(t.dataset.n),
+  quitarcomp(t) { const n = t.dataset.n, ns = lote(n), v = S.ventas[n]; if (enLinea() && v) guardar(t, () => cambiar(ns, Object.fromEntries(ns.map(k => [k, S.ventas[k].v])), { comp: null }, 'Quitó el comprobante de ' + v.nombre, tx => tx.delete(cRef(v.comp))), 'Comprobante quitado', hoja).then(ok => ok && hoja.close()) },
+  pubsi(t) { if (enLinea()) guardar(t, async () => { const a = new Uint8Array(18); crypto.getRandomValues(a); const k = Array.from(a, x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); await espera(pRef(k).set(await publica.completa()), 20000); await soloDueno({ publico: k }) }, 'Enlace encendido') },
+  pubno() { const k = R().publico; confirmar('Apagar enlace', 'Quien lo tenga ya no podrá ver la rifa. Si lo enciendes otra vez, será un enlace distinto.', 'Apagar', async () => { await soloDueno({ publico: null }); await pRef(k).delete(); hoja.close() }) },
+  copiarpub: () => copiar(enlacePub(), 'Enlace copiado'), pubnum(t) { const n = t.dataset.n, y = scrollY; pubSel = pubSel.includes(n) ? pubSel.filter(x => x !== n) : pubSel.concat(n); pintarPublica(); scrollTo(0, y); const b = $('[data-n="' + n + '"]'); if (b) b.focus({ preventScroll: true }) },
+  dejar() { const id = S.id; confirmar('Salir de esta rifa', 'Dejarás de verla. Solo ' + esc(R().duenoNombre || 'su dueño') + ' puede darte acceso otra vez.', 'Salir', async () => { await dejarRifa(id); if (hoja.open) hoja.close() }) },
+  eliminarme() { const m = Object.keys(S.rifas).filter(i => rol(S.rifas[i]) === 'dueno'); abrirHoja('Eliminar mi cuenta', '<p>Se borran para siempre tu cuenta' + (m.length ? ', tus <b>' + plural(m.length, 'rifa', 'rifas') + '</b> (' + m.map(i => esc(S.rifas[i].cfg.nombre)).join(', ') + ') y todas sus ventas, imágenes y comprobantes' : '') + '. <b>No se puede deshacer.</b></p><p class="mut">Las ventas que registraste en rifas de otras personas se quedan con ellas, junto con tu nombre. Si quieres conservar algo, descarga antes el respaldo de cada rifa.</p><form data-f="eliminarme" class="stack">' + pedirClave('elcla', 'current-password', 'Escribe tu contraseña para confirmar') + '<p class="err" role="alert"></p><button class="btn r">Eliminar mi cuenta</button></form>') },
+  rec(t) { ui.recEnv[lote(t.dataset.n)[0]] = 1; setTimeout(() => pintarSec('cobros'), 600) },
+  recok(t) { const n = t.dataset.n, ns = lote(n); if (enLinea()) guardar(t, () => cambiar(ns, Object.fromEntries(ns.map(k => [k, S.ventas[k].v])), { recordado: new Date().toISOString() }, 'Recordó el pago de ' + ns.join(', ') + ' a ' + S.ventas[n].nombre)).then(() => { delete ui.recEnv[n]; pintarSec('cobros') }) },
+  copiarmsg: () => copiar(hojaRef.msg, 'Mensaje copiado'), fotos(t) { const v = S.ventas[t.dataset.n], a = [img('foto'), debe(v) && img('qr')].filter(Boolean).map(aBlob); compartir(a, hojaRef.msg) },
+  afcomp: () => afBlob ? compartir([afBlob]) : toast('Preparando la imagen…'), afbajar: () => afBlob ? bajar(afBlob, slug(C().nombre) + '-tablero.jpg') : toast('Preparando la imagen…'),
+  icono: t => guardaTab({ icono: t.dataset.v }), color: t => guardaTab({ color: t.dataset.v }), mover() { ui.mover = true; ui.zona = null; pintarSec('afiche'); $('#pv').scrollIntoView({ block: 'nearest' }) }, zonano() { ui.mover = false; ui.zona = null; pintarSec('afiche') }, zonaok() { const z = ui.zona; ui.mover = false; ui.zona = null; const r = x => Math.round(x * 1e4) / 1e4; guardaTab({ modo: 'zona', zona: { x: r(z.x), y: r(z.y), w: r(z.w), h: r(z.h) } }); pintarSec('afiche') },
+  quitarimg(t) { const k = t.dataset.k; confirmar('Quitar imagen', 'Se borrará de esta rifa. El tablero del 00 al 99 se conserva.', 'Quitar', async () => { await espera(rRef().collection('imgs').doc(k).delete(), 15000); hoja.close() }) },
+  si(t) { if (enLinea()) guardar(t, hojaRef.si, '', hoja) },
+  singana: t => { if (enLinea()) guardar(t, () => soloDueno({ ganador: null })) },
+  cambiarol(t) { const c = t.dataset.c, q = t.dataset.q, o = q === 'editores' ? 'lectores' : 'editores'; if (enLinea()) guardar(t, () => soloDueno({ [q]: FV.arrayRemove(c), [o]: FV.arrayUnion(c) }), 'Permiso actualizado') },
+  quitarp(t) { const c = t.dataset.c; confirmar('Quitar acceso', esc(c) + ' dejará de ver y editar esta rifa de inmediato.', 'Quitar acceso', async () => { await soloDueno({ editores: FV.arrayRemove(c), lectores: FV.arrayRemove(c) }); hoja.close() }) },
+  borrar() { const id = S.id, n = Object.keys(S.ventas).length; confirmar('Eliminar "' + C().nombre + '"', 'Se borran sus ' + plural(n, 'venta', 'ventas') + ', las imágenes y el historial. <b>No se puede deshacer.</b> Descarga antes un respaldo si la quieres conservar (no incluye las fotos de comprobantes).', 'Eliminar para siempre', async () => { presencia.fin(); publica.fin(); cerrar('rifa'); await borrarRifa(id); if (hoja.open) hoja.close(); irLista(); toast('Rifa eliminada') }) },
+  csv: () => bajar(new Blob([csv()], { type: 'text/csv;charset=utf-8' }), slug(C().nombre) + '-ventas.csv'),
+  json: () => bajar(new Blob([JSON.stringify({ app: 'rifa-00-99', formato: 1, creado: new Date().toISOString(), cfg: C(), tablero: TB(), ganador: R().ganador || null, ventas: S.ventas, imgs: S.imgs })], { type: 'application/json' }), slug(C().nombre) + '-respaldo.json'),
+  importar() { abrirHoja('Importar lista de ventas', '<form data-f="lista" class="stack"><p class="mut">Pega la lista copiada de Excel o de la rifa anterior: número, nombre, teléfono, pago. Los números que ya están vendidos no cambian.</p><label class="f" for="lt"><span>Lista</span><textarea id="lt" name="t" rows="8" required class="mono"></textarea></label><p class="err" role="alert"></p><button class="btn">Revisar</button></form>') }
+};
+const dejarRifa = id => espera(db.collection('rifas').doc(id).update({ editores: FV.arrayRemove(correo()), lectores: FV.arrayRemove(correo()) }), 15000);
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-a]'); if (!t || t.disabled) return; const f = ACC[t.dataset.a]; if (f) f(t) });
+document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.d; if (d) ui.det[d] = e.target.open }, true);
+document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value.trim().toLowerCase(); pintarGrid(); pintarSec('compradores') } if (e.target.id === 'pt' || e.target.id === 'pe') pagoVivo(e.target.form, e.target); const b = e.target.closest('#b-ajustes'); if (b) b.dataset.sucio = 1 });
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.name === 'modo') return guardaTab({ modo: t.value });
+  if (t.name === 'pago') return pagoVivo(t.form);
+  const k = t.dataset.up, f = k && t.files && t.files[0]; if (!f) return; if (k === 'respaldo') { importarRespaldo(f); t.value = ''; return } if (!enLinea()) { t.value = ''; return }
+  toast('Subiendo imagen…'); if (k === 'comprobante') { const n = t.dataset.n; try { await subirComp(n, f) } catch (x) { toast(x && (x.code || x.txt) ? errTxt(x) : 'No pude leer esa imagen. Prueba con una JPG o PNG.') } t.value = ''; return }
+  try {
+    const u = await comprimir(f, k === 'afiche' ? 1400 : k === 'qr' ? 900 : 1000); if (!IMG_OK.test(u)) throw 0;
+    if (k === 'afiche') { const z = buscarZona(await cargaImg(u)); await espera(rRef().collection('imgs').doc(k).set({ data: u }), 30000); await soloDueno({ tablero: Object.assign(TB(), { modo: 'auto', zona: z }) }); toast(z ? 'Imagen lista: el tablero va en su espacio libre' : 'Imagen lista: el tablero va debajo') }
+    else { await espera(rRef().collection('imgs').doc(k).set({ data: u }), 30000); toast('Imagen guardada') }
+  } catch (x) { toast(x && x.code ? errTxt(x) : 'No pude leer esa imagen. Prueba con una JPG o PNG.') } t.value = '';
+});
+const FORM = {
+  config(d, f, b) { const c = leerConfig(d.get('t')); if (!c) return errEn(f, 'No encuentro apiKey y projectId en ese texto. Copia el bloque completo.'); ls.set('rifa-fbcfg', JSON.stringify(c)); if (!EN_WEB) return errEn(f, 'Configuración guardada. Ahora toca "Descargar app lista" y publica ese archivo.'); location.reload() },
+  entrar(d, f, b) { const c = String(d.get('correo')).trim(); ls.set('rifa-correo', c); guardar(b, () => espera(auth.signInWithEmailAndPassword(c, d.get('clave')), 20000), '', f) },
+  registro(d, f, b) {
+    const c = String(d.get('correo')).trim().toLowerCase(), n = String(d.get('nombre')).trim(); if (!n) return errEn(f, 'Escribe tu nombre.'); if (d.get('clave').length < 8) return errEn(f, 'La contraseña debe tener al menos 8 caracteres.'); ls.set('rifa-correo', c);
+    guardar(b, async () => { registrando = n; try { const r = await espera(auth.createUserWithEmailAndPassword(c, d.get('clave')), 20000); await r.user.updateProfile({ displayName: n }).catch(() => { }); r.user.sendEmailVerification().catch(() => { }) } finally { registrando = null } entro(auth.currentUser) }, '', f)
+  },
+  nombre(d, f, b) { guardar(b, async () => { await usuario.updateProfile({ displayName: String(d.get('n')).trim().slice(0, 40) }); if (presencia.ref) presencia.pulso() }, 'Nombre guardado') },
+  nueva(d, f, b) {
+    if (!enLinea()) return; const base = S.rifas[d.get('base')]; guardar(b, async () => {
+      const cfg = Object.assign({}, CFG0, { organiza: miNombre() }, base ? base.cfg : {}, { nombre: String(d.get('nombre')).trim(), premio: String(d.get('premio')).trim(), fecha: d.get('fecha') || '', precio: Math.max(0, parseInt(d.get('precio'), 10) || 0) }), o = { cfg }; let im = {};
+      if (base) { o.tablero = Object.assign({}, TAB0, base.tablero, { modo: 'auto', zona: null }); o.editores = base.editores || []; o.lectores = base.lectores || []; const s = await db.collection('rifas').doc(d.get('base')).collection('imgs').doc('qr').get(); if (s.exists) im.qr = s.data().data }
+      const id = await crearRifa(o, null, im); hoja.close(); location.hash = 'rifa-' + id
+    }, 'Rifa creada', f)
+  },
+  venta(d, f, b) {
+    if (!enLinea()) return; const r = hojaRef, ns = r.nums, tel = String(d.get('tel')).trim(), nombre = String(d.get('nombre')).trim(), pg = leerPago(d, r.tot); if (!nombre) return errEn(f, 'Escribe el nombre.'); if (tel && !telOk(tel)) return errEn(f, 'Revisa el WhatsApp: 10 dígitos que empiecen por 3, o con + si es de otro país.'); if (pg.err) return errEn(f, pg.err);
+    const x = { nombre, tel, nota: String(d.get('nota')).trim() }; r.ocup = true; const btn = b;
+    guardar(btn, async () => {
+      try {
+        if (r.ant) { let q = ''; const cb = a => { const o = pg.sin ? {} : repartir(Object.fromEntries(ns.map(n => [n, valor(a[n])])), pg.t, pg.e); return Object.fromEntries(ns.map(n => [n, Object.assign({}, x, o[n])])) }; q = pg.sin ? PAGOS.pagado[1] : PAGOS[estado(pg.t, pg.e, r.tot)][1]; await cambiar(ns, r.vers, cb, 'Editó ' + ns.join(', ') + ' de ' + nombre + ' · ' + q); hoja.close(); toast('Cambios guardados'); return }
+        const h = new Date().toISOString(), l = ns.length > 1 ? ns[0] + '-' + Date.now() : null, m = {}, pr = pesos(r.tot / ns.length), rp = repartir(Object.fromEntries(ns.map(n => [n, pr])), pg.t, pg.e); ns.forEach(n => m[n] = Object.assign({}, x, rp[n], { valor: pr, fecha: h, recordado: null, lote: l, comp: null })); await vender(m);
+        S.ventas = Object.assign({}, S.ventas); ns.forEach(n => { if (!S.ventas[n]) S.ventas[n] = Object.assign({ v: 1 }, m[n]) }); ui.multi = false; ui.sel = []; presencia.tomar([]); pintar(); hojaListo(ns)
+      } finally { r.ocup = false }
+    }, '', f)
+  },
+  pago(d, f, b) { aplicarPago(b, pesos(d.get('pt')), pesos(d.get('pe'))) },
+  eliminarme(d, f, b) {
+    if (!enLinea()) return; guardar(b, async () => {
+      await espera(usuario.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(usuario.email, d.get('clave'))), 20000); b.textContent = 'Eliminando…'; const u = usuario, rs = Object.assign({}, S.rifas); presencia.fin(); publica.fin(); cerrar('rifa');
+      for (const id of Object.keys(rs)) await (rol(rs[id]) === 'dueno' ? borrarRifa(id) : dejarRifa(id));
+      cerrar('app'); await u.delete(); ls.set('rifa-ult-' + u.uid, null); ls.set('rifa-correo', null); try { await espera(db.terminate(), 3000); await espera(db.clearPersistence(), 3000) } catch (e) { } history.replaceState(null, '', location.pathname + location.search); location.reload();
+    }, '', f)
+  },
+  emoji(d) { const e = String(d.get('e')).trim(); if (!e) return toast('Escribe un emoji'); guardaTab({ icono: 'emoji', emoji: e }) },
+  gana(d, f, b) { const n = String(d.get('n')).trim(); if (!/^\d\d$/.test(n)) return toast('Escribe las dos cifras, por ejemplo 07'); if (enLinea()) guardar(b, () => soloDueno({ ganador: n }), 'Ganador registrado') },
+  invitar(d, f, b) { const c = String(d.get('correo')).trim().toLowerCase(), q = d.get('q'), o = q === 'editores' ? 'lectores' : 'editores'; if (c === correo()) return toast('Ese es tu propio correo'); if ((R()[q] || []).length >= 20) return toast('Máximo 20 personas'); if (enLinea()) guardar(b, async () => { await soloDueno({ [q]: FV.arrayUnion(c), [o]: FV.arrayRemove(c) }); f.reset() }, 'Acceso dado. Envíale el enlace de la app.') },
+  ajustes(d, f, b) { const c = C(), s = k => String(d.get(k) || '').trim(); if (s('contacto') && !telOk(s('contacto'))) return toast('Revisa el WhatsApp para pedidos: 10 dígitos que empiecen por 3.'); if (enLinea()) guardar(b, async () => { delete $('#b-ajustes').dataset.sucio; await soloDueno({ cfg: Object.assign(c, { nombre: s('nombre') || 'Mi rifa', premio: s('premio'), loteria: s('loteria'), fecha: s('fecha'), organiza: s('organiza'), llave: s('llave'), contacto: s('contacto'), precio: Math.max(0, parseInt(s('precio'), 10) || 0), emojis: !!d.get('emojis') }) }) }, 'Ajustes guardados') },
+  lista(d, f) {
+    const p = planLista(d.get('t')), ks = Object.keys(p.add).sort(); if (!ks.length) return errEn(f, p.ya.length ? 'Todos esos números ya estaban vendidos.' : 'No encontré ventas en ese texto.');
+    confirmar('Revisar lista', '<b>' + plural(ks.length, 'número nuevo', 'números nuevos') + '</b>: ' + ks.join(', ') + (p.ya.length ? '<br>' + p.ya.length + ' ya vendidos, no cambian.' : '') + (p.mal ? '<br>' + plural(p.mal, 'fila no válida, se ignora', 'filas no válidas, se ignoran') + '.' : ''), 'Importar', async () => { for (let i = 0; i < ks.length; i += 15) { const m = {}; ks.slice(i, i + 15).forEach(n => m[n] = p.add[n]); await vender(m, 'importar') } hoja.close(); toast('Lista importada') }); $('[data-a=si]').classList.remove('r');
+  }
+};
+document.addEventListener('submit', e => { const f = e.target, h = FORM[f.dataset.f]; if (!h) return; e.preventDefault(); const b = f.querySelector('button:not([type=button])'); if (b && b.disabled) return; h(new FormData(f), f, b) });
+
+/* ---------- Inicio ---------- */
+let registrando = null;
+function entro(u) {
+  if (u && registrando) return; if (u && usuario && usuario.uid === u.uid) { usuario = u; return }
+  cerrarRifa(); cerrar('app'); usuario = u; S.rifas = {}; S.listo = false; primera = true; if (!u) return pantallaEntrar(); cargando('Abriendo tus rifas…'); escucharRifas();
+}
+(async () => {
+  const ver = VER.exec(location.hash); tema(); if (!cfgFb) return pantallaConfig(); cargando(ver ? 'Cargando la rifa…' : 'Conectando…');
+  try { await espera(iniciarFirebase(!!ver), 25000) } catch (e) { app.innerHTML = '<div class="ent"><div class="bol stack"><h2>No se pudo conectar</h2><p>' + esc(errTxt(e)) + '</p><button class="btn" onclick="location.reload()">Reintentar</button>' + (cfgFija ? '' : '<button class="btn g" data-a="otracfg">Cambiar configuración</button>') + '</div></div>'; return }
+  if (ver) return verPublica(ver[1]);
+  auth.onAuthStateChanged(entro);
+})();
+ACC.otracfg = () => { ls.set('rifa-fbcfg', null); cfgFb = null; pantallaConfig() };
+</script>
+</body>
+</html>
